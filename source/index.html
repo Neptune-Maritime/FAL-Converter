@@ -109,6 +109,23 @@ legend{font-weight:600;padding:0 6px;font-size:13px;color:var(--acc)}
 .file .st{font-size:13px;color:var(--mute)}
 .statusbar{flex:none;height:26px;display:flex;align-items:center;gap:16px;padding:0 14px;background:#f3f2f1;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 .statusbar .grow{flex:1}
+#steps button.ok .n{background:var(--acc);color:#fff;border-color:var(--acc);font-size:0}
+#steps button.ok .n::after{content:'✓';font-size:13px;font-weight:700}
+#steps button .n{position:relative}
+#steps button.warn .n::before{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#d13438;border:2px solid #fff}
+.sumcard{border:1px solid var(--line);background:#fff;margin:6px 0 14px}
+.sumgrid{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--grid)}
+.sumgrid>div{padding:8px 12px;border-right:1px solid var(--grid);border-top:1px solid var(--grid);min-width:0}
+.sumgrid small{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.sumgrid b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sumwarn{padding:10px 14px;background:#fde7e9;color:#a4262c;font-size:13px}
+.sumwarn ul{margin:4px 0 0;padding-left:20px}
+.sumok{padding:10px 14px;background:var(--sel);color:var(--accd);font-weight:600;font-size:13px}
+button.wide{width:100%;padding:14px;font-size:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.pair fieldset .form{grid-template-columns:1fr}
+@media (max-width:900px){.sumgrid{grid-template-columns:repeat(2,1fr)}.pair{grid-template-columns:1fr}}
+
 header .ver{font-size:12px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:3px;padding:3px 8px;cursor:pointer}
 header .ver:hover{background:rgba(255,255,255,.26)}
 dialog.pop{border:1px solid var(--line);border-radius:4px;padding:0;max-width:680px;width:calc(100% - 32px);box-shadow:0 8px 28px rgba(0,0,0,.22);color:var(--ink)}
@@ -131,6 +148,7 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#fff"/><path d="M5 6h14v12H5z" fill="none" stroke="#107c41" stroke-width="1.6"/><path d="M5 10h14M5 14h14M10 6v12" stroke="#107c41" stroke-width="1.2"/><path d="M14 15.5l2 2 3.5-4" stroke="#107c41" stroke-width="1.8" fill="none"/></svg>
   <div class="grow"><h1>FAL Converter</h1><p>Vessel FAL file in, MMSW upload file and Penyatuan crew list out.</p></div>
   <button class="ghost hide" id="installBtn" title="Add FAL Converter to your desktop and Start menu">Install app</button>
+  <button class="ghost" id="langBtn" title="English / Bahasa Melayu">BM</button>
   <button class="ghost" id="helpBtn">Help</button>
   <button class="ver" id="verBtn" title="What's new">v<span id="verNo"></span> · What's new</button>
   <button class="ghost hide" id="again">New file</button>
@@ -138,16 +156,17 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
 <dialog class="pop" id="helpDlg"><div class="hd"><b>How to use FAL Converter</b><button data-close aria-label="Close">×</button></div><div class="bd">
 <h3>The 5 steps</h3>
 <ol>
-<li><b>Upload FAL file.</b> The Excel file the vessel sent (.xls or .xlsx). The app fixes the format MMSW needs by itself.</li>
+<li><b>Upload FAL file.</b> The Excel file the vessel sent (.xls or .xlsx). You can drop the crew list in at the same time. The app fixes the format MMSW needs by itself.</li>
 <li><b>Fix flagged cells.</b> Only cells the app could not fix are shown, such as empty IMDG details or a port it does not know. "Nothing to fix" means you can go on.</li>
 <li><b>Crew list check</b> (optional). Upload the crew list (Excel or PDF, including the IMO two-row layout). Passport numbers, dates of birth, expiry dates, seaman's books and embarkation dates that differ are updated from the crew list.</li>
-<li><b>Voyage details.</b> Flag, ports, ETA and ETD for the Penyatuan file. Type times as 0830 or 8.30, the app turns them into 08:30.</li>
-<li><b>Download.</b> You get "VESSEL NAME-FAL.xls" for MMSW and "FORMAT PENYATUAN (VESSEL) - ddmmyy.xlsx". Edge and Chrome ask where to save.</li>
+<li><b>Voyage details.</b> Flag, ports, ETA and ETD for the Penyatuan file. Type times as 0830 or 8.30, the app turns them into 08:30. Press Enter to move to the next box.</li>
+<li><b>Download.</b> Check the summary, then download. You get "VESSEL NAME-FAL.xls" for MMSW and "FORMAT PENYATUAN (VESSEL) - ddmmyy.xlsx". Edge and Chrome ask where to save.</li>
 </ol>
 <h3>What the colours mean</h3>
 <ul>
 <li><span class="sw" style="background:#fde7e9"></span><b>Red:</b> a crew member in the FAL is not in the crew list, a passport or seaman's book has expired, or a time is not valid. Check these before uploading.</li>
 <li><span class="sw" style="background:#fff4ce"></span><b>Yellow:</b> a value was changed to match the crew list. Look it over.</li>
+<li><b>Green ✓ on a step:</b> that step is done. <b>Red dot:</b> that step needs attention.</li>
 
 </ul>
 <h3>If MMSW rejects the file</h3>
@@ -184,8 +203,8 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
       <p class="sub">The .xls or .xlsx the vessel sent. It is checked and rewritten on this computer; nothing is uploaded anywhere.</p>
       <label id="drop" tabindex="0">
         <div><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></div>
-        <b>Drop the file here</b><span>or click to choose it</span></div>
-        <input id="file" type="file" accept=".xls,.xlsx,.xlsm" class="hide">
+        <b>Drop the FAL file here</b><span>and the crew list too if you have it (Excel or PDF), or click to choose</span></div>
+        <input id="file" type="file" accept=".xls,.xlsx,.xlsm,.csv,.pdf" multiple class="hide">
       </label>
       <p id="loading" class="note" style="margin-top:10px">Loading reference lists…</p>
     </section>
@@ -233,7 +252,7 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
         <label>Agent<input id="p_agent"></label>
         <label>Gross tonnage (optional)<input id="p_grt" inputmode="numeric" placeholder="0"></label>
       </div></fieldset>
-      <fieldset><legend>Arriving from</legend><div class="form">
+      <div class="pair"><fieldset><legend>Arriving from</legend><div class="form">
         <label>Last port<input id="p_lastPort" placeholder="e.g. FUJAIRAH"></label>
         <label>ETA date<input id="p_lastDate" type="date"></label>
         <label>ETA time<input id="p_lastTime" type="text" inputmode="numeric" class="tm" placeholder="e.g. 0830" maxlength="8" autocomplete="off"></label>
@@ -242,7 +261,7 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
         <label>Next port<input id="p_nextPort" placeholder="e.g. SINGAPORE"></label>
         <label>ETD date<input id="p_nextDate" type="date"></label>
         <label>ETD time<input id="p_nextTime" type="text" inputmode="numeric" class="tm" placeholder="e.g. 0830" maxlength="8" autocomplete="off"></label>
-      </div></fieldset>
+      </div></fieldset></div>
       <fieldset><legend>Prepared (filled automatically: 6 hours before ETA)</legend><div class="form">
         <label>Date<input id="p_arrDate" type="date"></label>
         <label>Time<input id="p_arrTime" type="text" inputmode="numeric" class="tm" placeholder="e.g. 0830" maxlength="8" autocomplete="off"></label>
@@ -254,12 +273,14 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
     <section class="panel hide" data-panel="5">
       <h2>Download</h2>
       <p class="sub">Upload the FAL file to MMSW and send the Penyatuan file to Immigration.</p>
+      <div id="sumCard" class="sumcard"></div>
+      <button class="acc big wide" id="dlBoth">Download both files</button>
+      <p class="note" id="dlmsg" style="margin:10px 0 0"></p>
+      <p class="note" style="margin:16px 0 6px">Or download one at a time:</p>
       <div class="dl">
         <div class="file"><span class="tag">MMSW upload</span><b id="nFal">FAL .xls</b><span class="st" id="stFal"></span><button id="dl">Download FAL file</button></div>
         <div class="file"><span class="tag">Immigration</span><b id="nPen">Penyatuan .xlsx</b><span class="st" id="stPen"></span><button id="dlPen">Download Penyatuan file</button></div>
       </div>
-      <button class="acc big" id="dlBoth">Download both files</button>
-      <p class="note" id="dlmsg" style="margin-top:12px"></p>
       <div class="foot"><button class="ghost" data-go="4">Back</button><button class="ghost" data-go="1" id="again2">Convert another file</button></div>
     </section>
   </main>
@@ -271,8 +292,14 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
 <script src="convert.js"></script>
 <script src="mrz.js"></script>
 <script>
+window.FAL_MS = {"Vessel FAL file in, MMSW upload file and Penyatuan crew list out.": "Masukkan fail FAL kapal, dapatkan fail muat naik MMSW dan senarai krew Penyatuan.", "Install app": "Pasang aplikasi", "Help": "Bantuan", "· What's new": "· Apa yang baharu", "New file": "Fail baharu", "Upload FAL file": "Muat naik fail FAL", "From the vessel": "Daripada kapal", "Fix flagged cells": "Betulkan sel bertanda", "Review": "Semak", "Crew list check": "Semakan senarai krew", "Optional": "Pilihan", "Voyage details": "Butiran pelayaran", "For Penyatuan": "Untuk Penyatuan", "Download": "Muat turun", "2 files": "2 fail", "Upload the vessel's FAL file": "Muat naik fail FAL kapal", "The .xls or .xlsx the vessel sent. It is checked and rewritten on this computer; nothing is uploaded anywhere.": "Fail .xls atau .xlsx yang dihantar oleh kapal. Ia disemak dan ditulis semula di komputer ini, dan tiada apa-apa dimuat naik ke mana-mana.", "Drop the FAL file here": "Letakkan fail FAL di sini", "and the crew list too if you have it (Excel or PDF), or click to choose": "berserta senarai krew jika ada (Excel atau PDF), atau klik untuk memilih", "Loading reference lists…": "Memuatkan senarai rujukan…", "Suggested values are filled in where there is one. Change any that are wrong. “Set all” fills a whole column at once.": "Nilai cadangan diisi jika ada. Tukar mana-mana yang salah. “Set all” mengisi seluruh lajur sekali gus.", "Nothing needs your input. Everything was fixed automatically.": "Tiada apa-apa yang perlu diisi. Semuanya telah dibetulkan secara automatik.", "Preview the converted sheets": "Pratonton helaian yang telah ditukar", "Highlighted cells still need checking.": "Sel yang ditanda masih perlu disemak.", "See what was fixed automatically": "Lihat apa yang dibetulkan secara automatik", "Back": "Kembali", "Next: crew list check": "Seterusnya: semakan senarai krew", "Check against a crew list": "Semak dengan senarai krew", "Optional. Upload the crew list as an Excel or PDF file (from the vessel, the manning agent or your own records). Scanned PDFs are read with text recognition, which is slower. Each crew member is matched to the FAL by passport number or name. Different passport and seaman's book numbers, dates of birth, expiry dates, embarkation dates, nationalities or genders are updated in the FAL from the crew list, and Malaysian IC numbers go into the Penyatuan file. Crew who are not found are shown in red.": "Pilihan. Muat naik senarai krew dalam bentuk fail Excel atau PDF (daripada kapal, ejen pengurusan krew atau rekod anda sendiri). PDF imbasan dibaca dengan pengecaman teks, jadi ia lebih perlahan. Setiap krew dipadankan dengan FAL melalui nombor pasport atau nama. Nombor pasport dan buku pelaut, tarikh lahir, tarikh luput, tarikh naik kapal, warganegara atau jantina yang berbeza dikemas kini dalam FAL mengikut senarai krew, dan nombor IC Malaysia dimasukkan ke dalam fail Penyatuan. Krew yang tidak dijumpai ditunjukkan dengan warna merah.", "Choose crew list (Excel or PDF)": "Pilih senarai krew (Excel atau PDF)", "Skip": "Langkau", "These go in the first line of the Penyatuan file. They aren't in the vessel's FAL file.": "Butiran ini dimasukkan ke baris pertama fail Penyatuan. Ia tiada dalam fail FAL kapal.", "Vessel": "Kapal", "Vessel name": "Nama kapal", "Flag": "Bendera", "Agent": "Ejen", "Gross tonnage (optional)": "Tan kasar (pilihan)", "Arriving from": "Tiba dari", "Last port": "Pelabuhan terakhir", "ETA date": "Tarikh ETA", "ETA time": "Masa ETA", "Departing to": "Berlepas ke", "Next port": "Pelabuhan seterusnya", "ETD date": "Tarikh ETD", "ETD time": "Masa ETD", "Prepared (filled automatically: 6 hours before ETA)": "Disediakan (diisi secara automatik: 6 jam sebelum ETA)", "Date": "Tarikh", "Time": "Masa", "Next: download": "Seterusnya: muat turun", "Upload the FAL file to MMSW and send the Penyatuan file to Immigration.": "Muat naik fail FAL ke MMSW dan hantar fail Penyatuan kepada Imigresen.", "Download both files": "Muat turun kedua-dua fail", "Or download one at a time:": "Atau muat turun satu demi satu:", "MMSW upload": "Muat naik MMSW", "Immigration": "Imigresen", "Download FAL file": "Muat turun fail FAL", "Download Penyatuan file": "Muat turun fail Penyatuan", "Convert another file": "Tukar fail lain", "Ready": "Sedia", "Works offline · files stay on this computer": "Fail kekal di komputer ini", "Next: voyage details": "Seterusnya: butiran pelayaran", "PDF checked": "PDF disemak", "checked": "disemak", "Needs attention": "Perlu perhatian", "Done": "Selesai", "ETA": "ETA", "ETD": "ETD", "Crew": "Krew", "Passengers": "Penumpang", "Ship stores": "Stor kapal", "Crew effects": "Barangan krew", "IMDG lines": "Baris IMDG", "Fixed automatically": "Dibetulkan secara automatik", "not found": "tidak dijumpai", "All found": "Semua dijumpai", "Not done": "Belum dibuat", "FAL cells are still empty (step 2).": "sel FAL masih kosong (langkah 2).", "voyage details are missing (step 4).": "butiran pelayaran belum diisi (langkah 4).", "expired passports or seaman's books.": "pasport atau buku pelaut telah tamat tempoh.", "crew were not found in the crew list (step 3).": "krew tidak dijumpai dalam senarai krew (langkah 3).", "Check before uploading:": "Semak sebelum muat naik:", "Everything looks ready for MMSW and Immigration.": "Semuanya sedia untuk MMSW dan Imigresen.", "Drop at most two files: the FAL file and the crew list.": "Letakkan paling banyak dua fail: fail FAL dan senarai krew.", "That looks like a crew list. Drop the FAL file first, or both files together.": "Ini kelihatan seperti senarai krew. Letakkan fail FAL dahulu, atau kedua-dua fail serentak.", "This file has no FAL 3 to FAL 7 sheets, so it does not look like a FAL file.": "Fail ini tiada helaian FAL 3 hingga FAL 7, jadi ia bukan fail FAL.", "Could not read this file: ": "Fail ini tidak dapat dibaca: ", "fixed automatically": "dibetulkan automatik", "cells to check": "sel untuk disemak", "still empty": "masih kosong", "rows in output": "baris dalam fail", "still to fill": "belum diisi", "Nothing to fix": "Tiada yang perlu dibetulkan", "All filled": "Semua diisi", "cells are still empty. Go back to step 2 to fill them, or MMSW may reject it.": "sel masih kosong. Kembali ke langkah 2 untuk mengisinya, atau MMSW mungkin menolak fail ini.", "Ready. All flagged cells have a value.": "Sedia. Semua sel bertanda telah diisi.", "voyage details missing. Go back to step 4.": "butiran pelayaran belum diisi. Kembali ke langkah 4.", "Ready.": "Sedia.", "crew lines.": "baris krew.", "your Downloads folder": "folder Downloads anda", "the folder you chose": "folder yang anda pilih", "the folder you chose as": "folder yang anda pilih sebagai", "the folder": "folder", "Saved": "Disimpan", "to": "ke", "and": "dan", "Not saved.": "Tidak disimpan.", "If your browser asks to allow multiple downloads, choose Allow.": "Jika pelayar meminta kebenaran untuk beberapa muat turun, pilih Allow.", "Step": "Langkah", "of": "daripada", "The": "", "crew lines are filled in from the FAL file.": "baris krew diisi daripada fail FAL."};
+window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><button data-close aria-label=\"Tutup\">×</button></div><div class=\"bd\">\n<h3>5 langkah</h3>\n<ol>\n<li><b>Muat naik fail FAL.</b> Fail Excel yang dihantar oleh kapal (.xls atau .xlsx). Anda boleh letakkan senarai krew bersama-sama. Aplikasi membetulkan format yang diperlukan MMSW dengan sendirinya.</li>\n<li><b>Betulkan sel bertanda.</b> Hanya sel yang tidak dapat dibetulkan oleh aplikasi ditunjukkan, contohnya butiran IMDG yang kosong atau pelabuhan yang tidak dikenali. \"Tiada yang perlu dibetulkan\" bermaksud anda boleh teruskan.</li>\n<li><b>Semakan senarai krew</b> (pilihan). Muat naik senarai krew (Excel atau PDF, termasuk susunan IMO dua baris). Nombor pasport, tarikh lahir, tarikh luput, buku pelaut dan tarikh naik kapal yang berbeza dikemas kini mengikut senarai krew.</li>\n<li><b>Butiran pelayaran.</b> Bendera, pelabuhan, ETA dan ETD untuk fail Penyatuan. Taip masa seperti 0830 atau 8.30, aplikasi akan menukarnya kepada 08:30. Tekan Enter untuk ke kotak seterusnya.</li>\n<li><b>Muat turun.</b> Semak ringkasan, kemudian muat turun \"NAMA KAPAL-FAL.xls\" untuk MMSW dan \"FORMAT PENYATUAN (KAPAL) - ddmmyy.xlsx\". Edge dan Chrome akan bertanya di mana hendak menyimpan.</li>\n</ol>\n<h3>Maksud warna</h3>\n<ul>\n<li><span class=\"sw\" style=\"background:#fde7e9\"></span><b>Merah:</b> krew dalam FAL tiada dalam senarai krew, pasport atau buku pelaut telah tamat tempoh, atau masa tidak sah. Semak perkara ini sebelum muat naik.</li>\n<li><span class=\"sw\" style=\"background:#fff4ce\"></span><b>Kuning:</b> nilai telah ditukar mengikut senarai krew. Sila semak.</li>\n<li><b>Tanda ✓ hijau pada langkah:</b> langkah selesai. <b>Titik merah:</b> langkah itu perlu perhatian.</li>\n</ul>\n<h3>Jika MMSW menolak fail</h3>\n<ul>\n<li>Baca ralat yang ditunjukkan MMSW. Ia menyebut helaian, baris dan lajur.</li>\n<li>Buka semula fail FAL dalam aplikasi ini dan semak baris itu di langkah 2.</li>\n<li>Ambil tangkapan skrin ralat MMSW dan hantar kepada orang yang berkongsi aplikasi ini dengan anda, supaya pembetulan boleh ditambah untuk semua.</li>\n</ul>\n<h3>Perlu tahu</h3>\n<ul>\n<li>Fail tidak pernah keluar dari komputer anda. Aplikasi berfungsi dalam pelayar dan tiada apa-apa dimuat naik.</li>\n<li>Membaca senarai krew PDF memerlukan sambungan internet. Fail Excel boleh digunakan tanpa internet.</li>\n<li>Tekan Ctrl+F5 untuk memastikan anda menggunakan versi terkini.</li>\n</ul>\n</div>";
+</script>
+<script>
 {
   const $ = id => document.getElementById(id);
+  let lang = 'en'; try { lang = localStorage.getItem('falLang') === 'ms' ? 'ms' : 'en'; } catch (e) {}
+  const T = en => (lang === 'ms' && window.FAL_MS && window.FAL_MS[en]) || en;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let master = null, res = null, srcName = '', tab = 0;
 
@@ -283,15 +310,30 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
   const drop = $('drop');
   ['dragenter', 'dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
   ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
-  drop.addEventListener('drop', ev => { const f = ev.dataTransfer.files[0]; if (f) load(f); });
+  drop.addEventListener('drop', ev => { if (ev.dataTransfer.files.length) loadMany([...ev.dataTransfer.files]); });
   drop.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $('file').click(); } });
-  $('file').addEventListener('change', ev => { const f = ev.target.files[0]; if (f) load(f); ev.target.value = ''; });
+  $('file').addEventListener('change', ev => { const fs = [...ev.target.files]; ev.target.value = ''; if (fs.length) loadMany(fs); });
+  // one or two files: the one with FAL 3-7 sheets is the FAL file, the other is the crew list
+  async function loadMany(files) {
+    showErr('');
+    if (files.length > 2) { showErr(T('Drop at most two files: the FAL file and the crew list.')); return; }
+    let fal = null, other = null;
+    for (const f of files) {
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') { other = f; continue; }
+      let isFal = false;
+      try { isFal = XLSX.read(await f.arrayBuffer(), { type: 'array', bookSheets: true }).SheetNames.some(n => /FAL\s*[3-7]/i.test(n)); } catch (e) {}
+      if (isFal && !fal) fal = f; else other = f;
+    }
+    if (!fal) { showErr(other && files.length === 1 ? T('That looks like a crew list. Drop the FAL file first, or both files together.') : T('This file has no FAL 3 to FAL 7 sheets, so it does not look like a FAL file.')); return; }
+    const ok = await load(fal, !!other);
+    if (ok && other) { go(3); await checkCrewList(other); }
+  }
   // ---------- steps ----------
   let step = 1;
   function go(n) {
     if (n > 1 && !res) return;
     step = n;
-    { const sb = document.getElementById('sbar'); if (sb) sb.textContent = res ? `Step ${n} of 5 · ${srcName}` : 'Ready'; }
+    { const sb = document.getElementById('sbar'); if (sb) sb.textContent = res ? `${T('Step')} ${n} ${T('of')} 5 · ${srcName}` : T('Ready'); }
     document.querySelectorAll('[data-panel]').forEach(p => p.classList.toggle('hide', +p.dataset.panel !== n));
     document.querySelectorAll('#steps [data-step]').forEach(b => {
       const k = +b.dataset.step;
@@ -300,26 +342,63 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
       b.classList.toggle('done', !!res && k < n);
     });
     if (n === 5) renderDl();
-    window.scrollTo({ top: 0 });
+    updateTabs(); window.scrollTo({ top: 0 });
+    setTimeout(() => focusFirst(n), 0);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-step]'); if (!b || b.disabled) return; go(+(b.dataset.go || b.dataset.step)); });
   $('again').addEventListener('click', () => { res = null; $('again').classList.add('hide'); ['s1', 's2'].forEach((id, i) => $(id).textContent = ['From the vessel', 'Review'][i]); expiryReport(); go(1); });
   $('again2').addEventListener('click', () => $('again').click());
+  let ccState = null; // result of the crew list check: { missing: n }
+  function stepState() { // per step: 'ok' (done), 'warn' (needs attention) or ''
+    if (!res) return {};
+    const nOpen = res.flags.filter(f => !String(f.value).trim()).length;
+    const h = penHead(), pm = PF.filter(k => !String(h[k]).trim()).length;
+    const exp = document.querySelectorAll('#expired li').length;
+    return { 1: 'ok', 2: nOpen ? 'warn' : 'ok', 3: ccState ? (ccState.missing || exp ? 'warn' : 'ok') : (exp ? 'warn' : ''), 4: pm ? (step > 4 ? 'warn' : '') : 'ok', 5: '' };
+  }
+  function updateTabs() {
+    const st = stepState();
+    if (ccState) $('s3').textContent = ccState.n ? `${ccState.n} ${T('checked')}` : T('PDF checked');
+    document.querySelectorAll('#steps [data-step]').forEach(b => { const k = +b.dataset.step;
+      b.classList.toggle('ok', st[k] === 'ok'); b.classList.toggle('warn', st[k] === 'warn');
+      b.title = st[k] === 'warn' ? T('Needs attention') : st[k] === 'ok' ? T('Done') : ''; });
+  }
+  // put the cursor in the first empty box of the step
+  function focusFirst(n) {
+    const p = document.querySelector(`[data-panel="${n}"]`); if (!p || p.classList.contains('hide')) return;
+    const box = [...p.querySelectorAll('input:not([type=file]):not([type=hidden]), select')].find(e => e.offsetParent && !String(e.value).trim());
+    if (box && n !== 1) box.focus({ preventScroll: true });
+  }
   go(1);
   function renderDl() {
     const nOpen = res.flags.filter(f => !String(f.value).trim()).length;
     $('nFal').textContent = falName();
-    $('stFal').textContent = nOpen ? `${nOpen} cells are still empty. Go back to step 2 to fill them, or MMSW may reject it.` : 'Ready. All flagged cells have a value.';
+    $('stFal').textContent = nOpen ? `${nOpen} ${T('cells are still empty. Go back to step 2 to fill them, or MMSW may reject it.')}` : T('Ready. All flagged cells have a value.');
     const h = penHead(), miss = PF.filter(k => !String(h[k]).trim()).length;
     $('nPen').textContent = penName(h);
-    $('stPen').textContent = miss ? `${miss} voyage details missing. Go back to step 4.` : `Ready. ${res.sheets.find(s => /FAL 5/.test(s.name)).rows.length} crew lines.`;
+    $('stPen').textContent = miss ? `${miss} ${T('voyage details missing. Go back to step 4.')}` : `${T('Ready.')} ${res.sheets.find(s => /FAL 5/.test(s.name)).rows.length} ${T('crew lines.')}`;
+    // summary card: what is going out, and anything to look at first
+    const n = re => { const x = res.sheets.find(s => re.test(s.name)); return x ? x.rows.length : 0; };
+    const exp = document.querySelectorAll('#expired li').length;
+    const fmt = d => (d && d.split('-').length === 3 ? d.split('-').reverse().join('/') : '');
+    const items = [
+      [T('Vessel'), h.vessel || '—'], [T('ETA'), `${fmt(h.lastDate)} ${h.lastTime || ''}`.trim() || '—'], [T('ETD'), `${fmt(h.nextDate)} ${h.nextTime || ''}`.trim() || '—'],
+      [T('Crew'), n(/FAL 5/)], [T('Passengers'), n(/FAL 6/)], [T('Ship stores'), n(/FAL 3/)], [T('Crew effects'), n(/FAL 4/)], [T('IMDG lines'), n(/FAL 7/)],
+      [T('Fixed automatically'), res.fixes.length], [T('Crew list check'), ccState ? (ccState.missing ? `${ccState.missing} ${T('not found')}` : T('All found')) : T('Not done')]];
+    const warn = [];
+    if (nOpen) warn.push(`${nOpen} ${T('FAL cells are still empty (step 2).')}`);
+    if (miss) warn.push(`${miss} ${T('voyage details are missing (step 4).')}`);
+    if (exp) warn.push(`${exp} ${T('expired passports or seaman\'s books.')}`);
+    if (ccState && ccState.missing) warn.push(`${ccState.missing} ${T('crew were not found in the crew list (step 3).')}`);
+    $('sumCard').innerHTML = `<div class="sumgrid">${items.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}</div>` +
+      (warn.length ? `<div class="sumwarn"><b>${T('Check before uploading:')}</b><ul>${warn.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : `<div class="sumok">${T('Everything looks ready for MMSW and Immigration.')}</div>`);
   }
   const penName = h => { const d0 = (h.lastDate || h.arrDate || '').split('-'); return `FORMAT PENYATUAN (${(h.vessel || 'VESSEL').toUpperCase().replace(/[^\w .-]+/g, ' ').trim()})${d0.length === 3 ? ` - ${d0[2]}${d0[1]}${d0[0].slice(2)}` : ''}.xlsx`; };
 
   if (location.protocol !== 'file:' && /claudeusercontent|claude\.ai/.test(location.hostname + document.referrer)) $('preview').classList.remove('hide');
   function showErr(t) { const e = $('err'); e.textContent = t; e.classList.toggle('hide', !t); }
 
-  async function load(file) {
+  async function load(file, quiet) {
     showErr('');
     if (!master) { showErr('Reference lists are still loading. Try again in a moment.'); return; }
     try {
@@ -333,9 +412,9 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
       srcName = file.name;
       tab = Math.max(0, res.sheets.findIndex(s => res.flags.some(f => f.sheet === s.name)));
       render(); renderPen(); $('ppTable').innerHTML = ''; $('ppStatus').textContent = ''; $('ppNext').textContent = 'Skip';
-      $('s1').textContent = srcName; $('again').classList.remove('hide');
-      go(2);
-    } catch (e) { showErr('Could not read this file: ' + e.message); }
+      $('s1').textContent = srcName; $('again').classList.remove('hide'); ccState = null;
+      if (!quiet) go(2); updateTabs(); return true;
+    } catch (e) { showErr(T('Could not read this file: ') + e.message); }
   }
 
   const short = n => n.replace(/ - .*/, '');
@@ -376,10 +455,10 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
     $('fname').textContent = srcName;
     $('fsub').textContent = res.sheets.map(s => `${short(s.name)}: ${s.rows.length}`).join(' · ');
     $('stats').innerHTML = [
-      [nFix, 'fixed automatically'],
-      [nNeed, 'cells to check', 'need'],
-      [nOpen, 'still empty', nOpen ? 'need' : 'good'],
-      [res.sheets.reduce((a, s) => a + s.rows.length, 0), 'rows in output']
+      [nFix, T('fixed automatically')],
+      [nNeed, T('cells to check'), 'need'],
+      [nOpen, T('still empty'), nOpen ? 'need' : 'good'],
+      [res.sheets.reduce((a, s) => a + s.rows.length, 0), T('rows in output')]
     ].map(([n, l, c]) => `<div class="stat ${c || ''}"><b>${n}</b><small>${l}</small></div>`).join('');
 
     // group flags by sheet + column + message type
@@ -390,7 +469,7 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
       groups.get(k).push(i);
     });
     $('needSec').classList.toggle('hide', !nNeed); $('allGood').classList.toggle('hide', !!nNeed);
-    $('s2').textContent = nOpen ? `${nOpen} still to fill` : nNeed ? `${nNeed} checked` : 'Nothing to fix';
+    $('s2').textContent = nOpen ? `${nOpen} ${T('still to fill')}` : nNeed ? `${nNeed} ${T('checked')}` : T('Nothing to fix');
     $('need').innerHTML = [...groups.values()].map((ids, g) => {
       const f0 = res.flags[ids[0]], s = res.sheets.find(x => x.name === f0.sheet);
       const msg = f0.msg.replace(/\s*\(vessel wrote.*\)/, '');
@@ -410,6 +489,7 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
   }
 
   const PF = ['vessel', 'agent', 'flag', 'arrDate', 'arrTime', 'lastPort', 'lastDate', 'lastTime', 'nextPort', 'nextDate', 'nextTime'];
+  const penNote = () => `${T('The')} ${res.sheets.find(x => /FAL 5/.test(x.name)).rows.length} ${T('crew lines are filled in from the FAL file.')}`.trim();
   function renderPen() {
     const fl = $('flags');
     if (!fl.options.length) fl.innerHTML = master.nationalities.map(n => `<option value="${esc(n)}"></option>`).join('');
@@ -419,7 +499,7 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
     let ag = ''; try { ag = localStorage.getItem('falAgent') || ''; } catch {}
     $('p_agent').value = $('p_agent').value || ag || 'NEPTUNE MARITIME';
     const n = res.sheets.find(s => /FAL 5/.test(s.name)).rows.length;
-    $('penInfo').textContent = `The ${n} crew lines are filled in from the crew list.`; $('s4').textContent = 'For Penyatuan';
+    $('penInfo').textContent = penNote(); $('s4').textContent = T('For Penyatuan');
   }
   const penHead = () => Object.fromEntries(PF.concat('grt').map(k => [k, /Time$/.test(k) ? (normTime($('p_' + k).value) || '') : $('p_' + k).value]));
   // Time fields are typed: 0830, 830, 08:30, 8.30, 8 -> 08:30. Tidied when leaving the field.
@@ -473,7 +553,7 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
   function refreshStats() {
     const nOpen = res.flags.filter(f => !String(f.value).trim()).length;
     const st = $('stats').children[2]; st.querySelector('b').textContent = nOpen; st.classList.toggle('need', nOpen > 0); st.classList.toggle('good', !nOpen);
-    $('s2').textContent = nOpen ? `${nOpen} still to fill` : 'All filled';
+    $('s2').textContent = nOpen ? `${nOpen} ${T('still to fill')}` : T('All filled');
     renderGrid(); expiryReport();
   }
   $('need').addEventListener('input', e => { const i = e.target.dataset.i; if (i == null || e.target.dataset.g != null) return; setVal(+i, e.target.value); refreshStats(); });
@@ -723,8 +803,8 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
     });
     return results;
   }
-  $('ppFiles').addEventListener('change', async e => {
-    const file = e.target.files[0]; e.target.value = '';
+  $('ppFiles').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) checkCrewList(f); });
+  async function checkCrewList(file) {
     if (!file || !res) return;
     const st = $('ppStatus'), rowsOut = []; st.classList.remove('bad');
     const crew = res.sheets.find(s => /FAL 5/.test(s.name)).rows, used = new Set();
@@ -745,8 +825,8 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
       st.textContent = `Checked "${file.name}".${lines.scanned ? ' This was a scanned PDF, so the changes are left on step 2 for you to check.' : ' Differences were updated from the crew list.'} ${nf ? nf + ' FAL crew were not found in the PDF.' : 'Every FAL crew member was found.'}${malaysianNoIc.length ? ' ' + malaysianNoIc.length + ' Malaysian crew still have no IC number.' : ''}`;
       $('ppTable').innerHTML = '<tr><th>Crew member</th><th>Passport no.</th><th>IC no.</th><th>Result</th></tr>' + rowsOut.map(r => `<tr class="${/^Not (found|in)/.test(r[r.length - 1]) ? 'miss' : /^Differences/.test(r[r.length - 1]) ? 'diff' : ''}">${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('');
       st.classList.toggle('bad', nf > 0);
-      $('ppNext').textContent = 'Next: voyage details'; $('s3').textContent = 'PDF checked';
-      render(); return;
+      $('ppNext').textContent = T('Next: voyage details'); $('s3').textContent = T('PDF checked');
+      ccState = { missing: nf }; render(); updateTabs(); return;
     }
     let list;
     try { list = readCrewList(XLSX.read(await file.arrayBuffer(), { cellDates: false })); } catch (err) { st.textContent = 'Could not read that file: ' + err.message; return; }
@@ -766,9 +846,9 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
       rowsOut.map(r => `<tr class="${/^Not (found|in)/.test(r[r.length - 1]) ? 'miss' : /^Differences/.test(r[r.length - 1]) ? 'diff' : ''}">${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('') +
       missing.map(i => `<tr class="miss"><td>${esc((crew[i][0] ? crew[i][0].v : '') + ' ' + (crew[i][1] ? crew[i][1].v : ''))}</td><td>${esc(crew[i][10] ? crew[i][10].v : '')}</td><td></td><td>In the FAL but not in the crew list</td></tr>`).join('');
     st.classList.toggle('bad', missing.length > 0);
-    $('ppNext').textContent = 'Next: voyage details'; $('s3').textContent = `${list.length} checked`;
-    render();
-  });
+    $('ppNext').textContent = T('Next: voyage details'); $('s3').textContent = `${list.length} ${T('checked')}`;
+    ccState = { missing: missing.length, n: list.length }; render(); updateTabs();
+  }
 
   // Save As: Chrome and Edge ask where to save (and remember the last folder); other browsers fall back to Downloads
   const canPick = typeof window.showSaveFilePicker === 'function';
@@ -779,21 +859,21 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
   }
   async function writeTo(h, data) { const w = await h.createWritable(); await w.write(data); await w.close(); }
   async function save(data, name, type) { // returns where it went, or null if cancelled
-    if (!canPick) { dlFallback(data, name, type); return 'your Downloads folder'; }
+    if (!canPick) { dlFallback(data, name, type); return T('your Downloads folder'); }
     const ext = name.slice(name.lastIndexOf('.'));
     try {
       const h = await window.showSaveFilePicker({ id: 'falsave', suggestedName: name, startIn: 'documents',
         types: [{ description: ext === '.xls' ? 'Excel 97-2003 file' : 'Excel file', accept: { [type]: [ext] } }] });
-      await writeTo(h, data); return h.name === name ? 'the folder you chose' : `the folder you chose as "${h.name}"`;
-    } catch (e) { if (e && e.name === 'AbortError') return null; dlFallback(data, name, type); return 'your Downloads folder'; }
+      await writeTo(h, data); return h.name === name ? T('the folder you chose') : `${T('the folder you chose as')} "${h.name}"`;
+    } catch (e) { if (e && e.name === 'AbortError') return null; dlFallback(data, name, type); return T('your Downloads folder'); }
   }
   async function saveTwo(files) { // one folder for both files
-    if (typeof window.showDirectoryPicker !== 'function') { files.forEach(f => dlFallback(...f)); return 'your Downloads folder'; }
+    if (typeof window.showDirectoryPicker !== 'function') { files.forEach(f => dlFallback(...f)); return T('your Downloads folder'); }
     try {
       const d = await window.showDirectoryPicker({ id: 'falsave', mode: 'readwrite', startIn: 'documents' });
       for (const [data, name] of files) await writeTo(await d.getFileHandle(name, { create: true }), data);
-      return `the folder "${d.name}"`;
-    } catch (e) { if (e && e.name === 'AbortError') return null; files.forEach(f => dlFallback(...f)); return 'your Downloads folder'; }
+      return `${T('the folder')} "${d.name}"`;
+    } catch (e) { if (e && e.name === 'AbortError') return null; files.forEach(f => dlFallback(...f)); return T('your Downloads folder'); }
   }
   // the FAL download is named "VESSEL NAME-FAL.xls" (vessel from step 4, else from the file name)
   const falName = () => { const v = (($('p_vessel') && $('p_vessel').value) || '').toUpperCase().replace(/[^\w .()-]+/g, ' ').replace(/\s+/g, ' ').trim(); return (v || baseName()) + '-FAL.xls'; };
@@ -811,19 +891,59 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
   const penErr = e => { $('dlmsg').textContent = e + ' Opening step 4.'; setTimeout(() => go(4), 900); };
   const chk = p => (p.problems.length ? ' Check: ' + p.problems.join('; ') : '');
   $('dl').addEventListener('click', async () => { if (!res) return; const f = falFile(); const w = await save(...f);
-    $('dlmsg').textContent = w ? openNote() + `Saved "${f[1]}" to ${w}.` : 'Not saved.'; });
+    $('dlmsg').textContent = w ? openNote() + `${T('Saved')} "${f[1]}" ${T('to')} ${w}.` : T('Not saved.'); });
   $('dlPen').addEventListener('click', async () => { if (!res) return; const p = penFile(); if (p.err) return penErr(p.err);
-    const w = await save(...p.file); $('dlmsg').textContent = w ? `Saved "${p.name}" to ${w}.` + chk(p) : 'Not saved.'; });
+    const w = await save(...p.file); $('dlmsg').textContent = w ? `${T('Saved')} "${p.name}" ${T('to')} ${w}.` + chk(p) : T('Not saved.'); });
   $('dlBoth').addEventListener('click', async () => {
     if (!res) return;
     const p = penFile(); if (p.err) return penErr(p.err);
     const f = falFile(); const w = await saveTwo([f, p.file]);
-    $('dlmsg').textContent = w ? openNote() + `Saved "${f[1]}" and "${p.name}" to ${w}.` + chk(p) + (w.includes('Downloads') ? ' If your browser asks to allow multiple downloads, choose Allow.' : '') : 'Not saved.';
+    $('dlmsg').textContent = w ? openNote() + `${T('Saved')} "${f[1]}" ${T('and')} "${p.name}" ${T('to')} ${w}.` + chk(p) + (w.includes('Downloads') ? ' ' + T('If your browser asks to allow multiple downloads, choose Allow.') : '') : T('Not saved.');
   });
 
+  // Enter moves to the next box on step 4; on the last box it opens the download step
+  $('penSec').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    const all = [...$('penSec').querySelectorAll('input')].filter(x => x.offsetParent);
+    const i = all.indexOf(e.target);
+    e.target.dispatchEvent(new Event('change', { bubbles: true }));
+    if (i >= 0 && i < all.length - 1) all[i + 1].focus(); else go(5);
+  });
+  $('penSec').addEventListener('input', () => setTimeout(updateTabs, 0));
+  $('need').addEventListener('input', () => setTimeout(updateTabs, 0));
+  // ---------- English / Bahasa Melayu ----------
+  const orig = new Map(); // text node or element -> English text
+  function applyLang() {
+    const MS = window.FAL_MS || {};
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => { const e = n.parentElement; return !e || e.closest('script,style,#helpDlg .bd,#newsDlg,datalist,#need,#grid,#fixes,#ppTable,#sumCard,#expired,#err') ? 2 : 1; } });
+    let n;
+    while ((n = w.nextNode())) {
+      const t = n.textContent.trim(); if (!t) continue;
+      if (!orig.has(n)) { if (!MS[t.replace(/\s+/g, ' ')]) continue; orig.set(n, n.textContent); }
+      const en = orig.get(n), key = en.trim().replace(/\s+/g, ' ');
+      n.textContent = lang === 'ms' && MS[key] ? en.replace(en.trim(), MS[key]) : en;
+    }
+    document.querySelectorAll('[placeholder]').forEach(e => { if (!e.dataset.ph) e.dataset.ph = e.placeholder; e.placeholder = lang === 'ms' ? e.dataset.ph.replace(/^e\.g\. /, 'cth. ') : e.dataset.ph; });
+    if (!$('helpDlg').dataset.en) $('helpDlg').dataset.en = $('helpDlg').innerHTML;
+    $('helpDlg').innerHTML = lang === 'ms' && window.FAL_MS_HELP ? window.FAL_MS_HELP : $('helpDlg').dataset.en;
+    $('langBtn').textContent = lang === 'ms' ? 'EN' : 'BM';
+    $('langBtn').title = lang === 'ms' ? 'Switch to English' : 'Tukar ke Bahasa Melayu';
+    document.documentElement.lang = lang;
+    if (res) { render(); $('penInfo').textContent = penNote(); $('s4').textContent = T('For Penyatuan'); if (step === 5) renderDl(); }
+    { const sb = $('sbar'); if (sb) sb.textContent = res ? `${T('Step')} ${step} ${T('of')} 5 · ${srcName}` : T('Ready'); }
+    updateTabs();
+  }
+  $('langBtn').addEventListener('click', () => { lang = lang === 'ms' ? 'en' : 'ms'; try { localStorage.setItem('falLang', lang); } catch (e) {} applyLang(); });
   // ---------- version, what's new, help, install ----------
-  const APP_VERSION = '2.0';
+  const APP_VERSION = '2.1';
   const CHANGES = [
+    ['2.1', '23 Dec 2026', [
+      'Drop the FAL file and the crew list together on step 1. The crew list check runs by itself.',
+      'Summary before download: vessel, crew, stores, IMDG lines, fixes made, and anything to check first.',
+      'Steps show a green tick when done and a red dot when something needs attention.',
+      'Voyage details: arrival and departure side by side, Enter moves to the next box, and the cursor starts in the first empty box.',
+      'English / Bahasa Melayu switch (BM button at the top).']],
     ['2.0', '23 Dec 2026', [
       'Install button: add FAL Converter to your desktop and Start menu. It updates by itself.',
       'Help page and this What\'s new list.',
@@ -854,6 +974,7 @@ dialog.pop .sw{display:inline-block;width:12px;height:12px;border:1px solid #999
   window.addEventListener('appinstalled', () => $('installBtn').classList.add('hide'));
   $('installBtn').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('installBtn').classList.add('hide'); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (lang === 'ms') applyLang();
 }
 </script>
 </body>
