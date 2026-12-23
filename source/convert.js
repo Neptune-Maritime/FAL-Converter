@@ -570,7 +570,7 @@
       const nat = val(r, 3).toUpperCase(), code = iso3[nat] || '';
       if (!code) problems.push(`Crew row ${i + 2}: no country code for nationality "${val(r, 3)}"`);
       const g = /^F/i.test(val(r, 6)) ? 2 : 1;
-      return ['C', (result.ic && result.ic[i]) || null, `${val(r, 0)} ${val(r, 1)}`.replace(/\s+/g, ' ').trim().toUpperCase(), ymd(val(r, 4)), g, code, val(r, 10), code, ymd(val(r, 11)), 0];
+      return ['C', (result.ic && result.ic[i]) || null, (val(r, 0).trim().toUpperCase() === val(r, 1).trim().toUpperCase() ? val(r, 0) : `${val(r, 0)} ${val(r, 1)}`).replace(/\s+/g, ' ').trim().toUpperCase(), ymd(val(r, 4)), g, code, val(r, 10), code, ymd(val(r, 11)), 0];
     });
     const n = C.length;
     const H = ['H', ymd(h.arrDate), hms(h.arrTime), (h.vessel || '').toUpperCase().trim(), (h.agent || '').toUpperCase().trim(), 2,

@@ -44,7 +44,10 @@
     l2 = (l2 + '<'.repeat(44)).slice(0, 44);
 
     const issuing = alphas(l1.slice(2, 5)).replace(/</g, '');
-    const names = alphas(l1.slice(5)).replace(/<+$/, '');
+    let names = alphas(l1.slice(5)).replace(/<+$/, '');
+    // filler '<' is often read as K, L or C: drop trailing pieces made only of those (or single letters)
+    for (let m; (m = names.match(/<+([^<]*)$/)) && (/^[KLC]*$/.test(m[1]) || m[1].length === 1);) names = names.slice(0, m.index);
+    names = names.replace(/[KLC]{4,}$/, '').replace(/<+$/, '');
     const [sur, giv = ''] = names.split('<<');
     const doc = fixDoc(l2.slice(0, 9), digits(l2[9]));
     const nat = alphas(l2.slice(10, 13)).replace(/</g, '');
