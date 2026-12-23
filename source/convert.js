@@ -16,6 +16,22 @@
   // Usual packing group per IMDG class, taken from the team's accepted files (class 9 always III).
   const PG_BY_CLASS = { '1': 'II', '2': 'II', '2.1': 'II', '2.2': 'II', '2.3': 'II', '3': 'II', '4': 'II', '4.1': 'II', '4.2': 'II', '4.3': 'III',
     '5': 'II', '5.1': 'II', '5.2': 'III', '6': 'II', '6.1': 'II', '6.2': 'II', '7': 'III', '8': 'II', '9': 'III' };
+  // FAL 4 "Other": MMSW rejected ~205 characters ("Other exceeds max length"); 172 was accepted (Sparrow).
+  const OTHER_MAX = 170;
+  function shortOther(t) {
+    let s = t.replace(/\s+/g, ' ').trim();
+    const steps = [
+      x => x.replace(/\s*W\/\s*ACCESSOR(IES|Y)/gi, ''), x => x.replace(/\bACCESSOR(IES|Y)\b/gi, 'ACC'),
+      x => x.replace(/\bPERSONAL EFFECTS?\b/gi, 'P.E'), x => x.replace(/\b(\d+)\s*(PCS|PC|PIECES?|NOS?|UNITS?)\.?\s+/gi, '$1 '),
+      x => x.replace(/\bASSORTED\b/gi, 'ASST'), x => x.replace(/\s*,\s*/g, ','), x => x.replace(/\s*&\s*/g, '&')
+    ];
+    for (const f of steps) { if (s.length <= OTHER_MAX) break; s = f(s); }
+    if (s.length > OTHER_MAX) { // still too long: keep whole items up to the limit, then "& P.E"
+      const cut = s.slice(0, OTHER_MAX - 5); const k = cut.lastIndexOf(',');
+      s = (k > 40 ? cut.slice(0, k) : cut).replace(/[,&\s]+$/, '') + '&P.E';
+    }
+    return s;
+  }
   const SHEETS = [
     { key: 'FAL 3', name: 'FAL 3 - Ships Store EU',
       header: ['Name of Articles', 'Quantity', 'Location on Board', 'Official Use'] },
@@ -139,6 +155,9 @@
       }
     }
     if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31 && y > 1900 && y < 2100)) return { ok: false };
+    // a day the month doesn't have (31/11, 30/02): MMSW rejects it, so suggest the month's last day
+    const last = new Date(y, m, 0).getDate();
+    if (d > last) return { ok: false, bad: true, v: `${pad(d)}/${pad(m)}/${y}`, fix: `${pad(last)}/${pad(m)}/${y}` };
     return { ok: true, v: `${pad(d)}/${pad(m)}/${y}` };
   }
 
@@ -295,6 +314,7 @@
         const date = (j, kind, required) => {
           const d = toDate(raw[j], kind);
           if (d.ok) { if (typeof raw[j] === 'string' && clean(raw[j]) === d.v) { o[j] = S(d.v); return; } note(spec.name, rn, j, typeof raw[j] === 'number' ? '(Excel date)' : raw[j], d.v, 'Date written as dd/mm/yyyy text'); o[j] = S(d.v); }
+          else if (d.bad) { o[j] = S(d.fix); flag(spec.name, rn, j, d.fix, `${d.v} is not a real date (the month has fewer days). Changed to ${d.fix}, please check`); }
           else if (d.empty) { o[j] = null; if (required) flag(spec.name, rn, j, '', 'Date missing'); }
           else { o[j] = S(clean(raw[j])); flag(spec.name, rn, j, clean(raw[j]), 'Date not understood, use dd/mm/yyyy'); }
         };
@@ -357,7 +377,8 @@
           }
           const ot = clean(raw[5]);
           if (!ot || EMPTYISH.test(key(ot))) { o[5] = S('PERSONAL EFFECTS'); note(spec.name, rn, 5, raw[5], 'PERSONAL EFFECTS', 'Other was empty or 0, filled with PERSONAL EFFECTS'); }
-          else txt(5, ot, 'Extra spaces removed');
+          else if (ot.length <= OTHER_MAX) txt(5, ot, 'Extra spaces removed');
+          else { const sh = shortOther(ot); o[5] = S(sh); note(spec.name, rn, 5, ot, sh, `Other shortened to ${sh.length} characters (MMSW rejects long text: "Other exceeds max length")`); }
         }
         if (spec.key === 'FAL 5') {
           name(0); name(1); fillNames(); txt(2, clean(raw[2]), 'Extra spaces removed');
