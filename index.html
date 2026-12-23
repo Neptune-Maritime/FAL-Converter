@@ -1653,7 +1653,8 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
       for (let r = 0; r < rows.length; r++) {
         const a = rows[r], b = two ? (rows[r + 1] || []) : [];
         const g = f => (top[f] != null ? a[top[f]] : sub[f] != null ? b[sub[f]] : '');
-        const pn = String(g('passport')).toUpperCase().replace(/[^A-Z0-9]/g, '');
+        let pn = String(g('passport')).toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!/\d/.test(pn)) pn = ''; // a passport number always has digits: "MASTER" under the table is a signature line, not a passport
         let surname = String(g('surname')).trim(), given = String(g('given')).trim();
         if (top.surname == null) { const full = String(g('full')).trim().replace(/\s+/g, ' '); if (full.includes(',')) { const p = full.split(','); surname = p[0].trim(); given = p.slice(1).join(' ').trim(); } else ({ surname, given } = splitName(full)); }
         if (!pn && (!surname || /\d/.test(surname))) continue; // blank or footer rows (signature, date)
@@ -2082,7 +2083,8 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
     ['2.6', '23 Dec 2026', [
       'Passport reader is faster: it reads up to 3 passports at the same time and only scans the strip with the passport code.',
       'Reads passports of every country, including photos taken upside down, sideways or with a wide margin.',
-      'The same passport uploaded twice is only added once.']],
+      'The same passport uploaded twice is only added once.',
+      'Signature lines under a crew list (for example "MASTER") no longer add an empty crew line.']],
     ['2.4', '23 Dec 2026', [
       'Crew lists can be Excel, Word (.docx) or PDF, and you can add several at once: they are combined into one list.',
       'Passports of every nationality are read the same way. Anything the reader cannot confirm is left empty for you to fill in on step 2.',
