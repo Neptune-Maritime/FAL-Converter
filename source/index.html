@@ -229,7 +229,7 @@ dialog.pop::backdrop{background:rgba(10,30,20,.4);backdrop-filter:blur(2px)}
 <ol>
 <li><b>Upload files.</b> The FAL file the vessel sent (.xls or .xlsx), plus the crew list and passport copies if you have them. No FAL file? Leave the first box empty and the app builds one from the crew list and passports. The app fixes the format MMSW needs by itself.</li>
 <li><b>Fix flagged cells.</b> Only cells the app could not fix are shown, such as empty IMDG details or a port it does not know. "Nothing to fix" means you can go on.</li>
-<li><b>Crew list check</b> (optional). Upload the crew list (Excel or PDF, including the IMO two-row layout). Passport numbers, dates of birth, expiry dates, seaman's books and embarkation dates that differ are updated from the crew list.</li>
+<li><b>Crew list check</b> (optional). Upload one or more crew lists (Excel, Word or PDF, including the IMO two-row layout). Passport numbers, dates of birth, expiry dates, seaman's books and embarkation dates that differ are updated from the crew list.</li>
 <li><b>Voyage details.</b> Flag, ports, ETA and ETD for the Penyatuan file. Type times as 0830 or 8.30, the app turns them into 08:30. Press Enter to move to the next box.</li>
 <li><b>Download.</b> Check the summary, then download. You get "VESSEL NAME-FAL.xls" for MMSW and "FORMAT PENYATUAN (VESSEL) - ddmmyy.xlsx". Edge and Chrome ask where to save.</li>
 </ol>
@@ -286,9 +286,9 @@ dialog.pop::backdrop{background:rgba(10,30,20,.4);backdrop-filter:blur(2px)}
         </label>
         <label id="drop2" class="dropbox" tabindex="0">
           <div><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></div>
-          <small class="tag">Optional</small><b>Crew list</b><span>Excel or PDF. Drop it here or click to choose</span>
+          <small class="tag">Optional</small><b>Crew lists</b><span>Excel, Word or PDF. You can add several; they are combined.</span>
           <em class="picked" id="pickCrew"></em></div>
-          <input id="file2" type="file" accept=".xls,.xlsx,.xlsm,.csv,.pdf" class="hide">
+          <input id="file2" type="file" accept=".xls,.xlsx,.xlsm,.csv,.pdf,.docx,.doc" multiple class="hide">
         </label>
         <label id="drop3" class="dropbox" tabindex="0">
           <div><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17h8"/></svg></div>
@@ -329,8 +329,8 @@ dialog.pop::backdrop{background:rgba(10,30,20,.4);backdrop-filter:blur(2px)}
       <h2>Check against a crew list</h2>
       <p class="sub">Optional. Upload the crew list as an Excel or PDF file (from the vessel, the manning agent or your own records). Scanned PDFs are read with text recognition, which is slower. Each crew member is matched to the FAL by passport number or name. Different passport and seaman's book numbers, dates of birth, expiry dates, embarkation dates, nationalities or genders are updated in the FAL from the crew list, and Malaysian IC numbers go into the Penyatuan file. Crew who are not found are shown in red.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-        <button class="big" id="ppBtn">Choose crew list (Excel or PDF)</button>
-        <input id="ppFiles" type="file" accept=".xls,.xlsx,.xlsm,.csv,.pdf" class="hide">
+        <button class="big" id="ppBtn">Choose crew lists (Excel, Word or PDF)</button>
+        <input id="ppFiles" type="file" accept=".xls,.xlsx,.xlsm,.csv,.pdf,.docx,.doc" multiple class="hide">
         <span class="note" id="ppStatus"></span>
       </div>
       <div class="scroll" style="margin-top:16px;max-height:360px"><table class="stack" id="ppTable"></table></div>
@@ -388,7 +388,7 @@ dialog.pop::backdrop{background:rgba(10,30,20,.4);backdrop-filter:blur(2px)}
 <script src="convert.js"></script>
 <script src="mrz.js"></script>
 <script>
-window.FAL_MS = {"Vessel FAL file in, MMSW upload file and Penyatuan crew list out.": "Masukkan fail FAL kapal, dapatkan fail muat naik MMSW dan senarai krew Penyatuan.", "Install app": "Pasang aplikasi", "Help": "Bantuan", "· What's new": "· Apa yang baharu", "New file": "Fail baharu", "Upload FAL file": "Muat naik fail FAL", "From the vessel": "Daripada kapal", "Fix flagged cells": "Betulkan sel bertanda", "Review": "Semak", "Crew list check": "Semakan senarai krew", "Optional": "Pilihan", "Voyage details": "Butiran pelayaran", "For Penyatuan": "Untuk Penyatuan", "Download": "Muat turun", "2 files": "2 fail", "Upload the vessel's FAL file": "Muat naik fail FAL kapal", "The .xls or .xlsx the vessel sent. It is checked and rewritten on this computer; nothing is uploaded anywhere.": "Fail .xls atau .xlsx yang dihantar oleh kapal. Ia disemak dan ditulis semula di komputer ini, dan tiada apa-apa dimuat naik ke mana-mana.", "Drop the FAL file here": "Letakkan fail FAL di sini", "and the crew list too if you have it (Excel or PDF), or click to choose": "berserta senarai krew jika ada (Excel atau PDF), atau klik untuk memilih", "Loading reference lists…": "Memuatkan senarai rujukan…", "Suggested values are filled in where there is one. Change any that are wrong. “Set all” fills a whole column at once.": "Nilai cadangan diisi jika ada. Tukar mana-mana yang salah. “Set all” mengisi seluruh lajur sekali gus.", "Nothing needs your input. Everything was fixed automatically.": "Tiada apa-apa yang perlu diisi. Semuanya telah dibetulkan secara automatik.", "Preview the converted sheets": "Pratonton helaian yang telah ditukar", "Highlighted cells still need checking.": "Sel yang ditanda masih perlu disemak.", "See what was fixed automatically": "Lihat apa yang dibetulkan secara automatik", "Back": "Kembali", "Next: crew list check": "Seterusnya: semakan senarai krew", "Check against a crew list": "Semak dengan senarai krew", "Optional. Upload the crew list as an Excel or PDF file (from the vessel, the manning agent or your own records). Scanned PDFs are read with text recognition, which is slower. Each crew member is matched to the FAL by passport number or name. Different passport and seaman's book numbers, dates of birth, expiry dates, embarkation dates, nationalities or genders are updated in the FAL from the crew list, and Malaysian IC numbers go into the Penyatuan file. Crew who are not found are shown in red.": "Pilihan. Muat naik senarai krew dalam bentuk fail Excel atau PDF (daripada kapal, ejen pengurusan krew atau rekod anda sendiri). PDF imbasan dibaca dengan pengecaman teks, jadi ia lebih perlahan. Setiap krew dipadankan dengan FAL melalui nombor pasport atau nama. Nombor pasport dan buku pelaut, tarikh lahir, tarikh luput, tarikh naik kapal, warganegara atau jantina yang berbeza dikemas kini dalam FAL mengikut senarai krew, dan nombor IC Malaysia dimasukkan ke dalam fail Penyatuan. Krew yang tidak dijumpai ditunjukkan dengan warna merah.", "Choose crew list (Excel or PDF)": "Pilih senarai krew (Excel atau PDF)", "Skip": "Langkau", "These go in the first line of the Penyatuan file. They aren't in the vessel's FAL file.": "Butiran ini dimasukkan ke baris pertama fail Penyatuan. Ia tiada dalam fail FAL kapal.", "Vessel": "Kapal", "Vessel name": "Nama kapal", "Flag": "Bendera", "Agent": "Ejen", "Gross tonnage (optional)": "Tan kasar (pilihan)", "Arriving from": "Tiba dari", "Last port": "Pelabuhan terakhir", "ETA date": "Tarikh ETA", "ETA time": "Masa ETA", "Departing to": "Berlepas ke", "Next port": "Pelabuhan seterusnya", "ETD date": "Tarikh ETD", "ETD time": "Masa ETD", "Prepared (filled automatically: 6 hours before ETA)": "Disediakan (diisi secara automatik: 6 jam sebelum ETA)", "Date": "Tarikh", "Time": "Masa", "Next: download": "Seterusnya: muat turun", "Upload the FAL file to MMSW and send the Penyatuan file to Immigration.": "Muat naik fail FAL ke MMSW dan hantar fail Penyatuan kepada Imigresen.", "Download both files": "Muat turun kedua-dua fail", "Or download one at a time:": "Atau muat turun satu demi satu:", "MMSW upload": "Muat naik MMSW", "Immigration": "Imigresen", "Download FAL file": "Muat turun fail FAL", "Download Penyatuan file": "Muat turun fail Penyatuan", "Convert another file": "Tukar fail lain", "Ready": "Sedia", "Works offline · files stay on this computer": "Fail kekal di komputer ini", "Next: voyage details": "Seterusnya: butiran pelayaran", "PDF checked": "PDF disemak", "checked": "disemak", "Needs attention": "Perlu perhatian", "Done": "Selesai", "ETA": "ETA", "ETD": "ETD", "Crew": "Krew", "Passengers": "Penumpang", "Ship stores": "Stor kapal", "Crew effects": "Barangan krew", "IMDG lines": "Baris IMDG", "Fixed automatically": "Dibetulkan secara automatik", "not found": "tidak dijumpai", "All found": "Semua dijumpai", "Not done": "Belum dibuat", "FAL cells are still empty (step 2).": "sel FAL masih kosong (langkah 2).", "voyage details are missing (step 4).": "butiran pelayaran belum diisi (langkah 4).", "expired passports or seaman's books.": "pasport atau buku pelaut telah tamat tempoh.", "crew were not found in the crew list (step 3).": "krew tidak dijumpai dalam senarai krew (langkah 3).", "Check before uploading:": "Semak sebelum muat naik:", "Everything looks ready for MMSW and Immigration.": "Semuanya sedia untuk MMSW dan Imigresen.", "Drop at most two files: the FAL file and the crew list.": "Letakkan paling banyak dua fail: fail FAL dan senarai krew.", "That looks like a crew list. Drop the FAL file first, or both files together.": "Ini kelihatan seperti senarai krew. Letakkan fail FAL dahulu, atau kedua-dua fail serentak.", "This file has no FAL 3 to FAL 7 sheets, so it does not look like a FAL file.": "Fail ini tiada helaian FAL 3 hingga FAL 7, jadi ia bukan fail FAL.", "Could not read this file: ": "Fail ini tidak dapat dibaca: ", "fixed automatically": "dibetulkan automatik", "cells to check": "sel untuk disemak", "still empty": "masih kosong", "rows in output": "baris dalam fail", "still to fill": "belum diisi", "Nothing to fix": "Tiada yang perlu dibetulkan", "All filled": "Semua diisi", "cells are still empty. Go back to step 2 to fill them, or MMSW may reject it.": "sel masih kosong. Kembali ke langkah 2 untuk mengisinya, atau MMSW mungkin menolak fail ini.", "Ready. All flagged cells have a value.": "Sedia. Semua sel bertanda telah diisi.", "voyage details missing. Go back to step 4.": "butiran pelayaran belum diisi. Kembali ke langkah 4.", "Ready.": "Sedia.", "crew lines.": "baris krew.", "your Downloads folder": "folder Downloads anda", "the folder you chose": "folder yang anda pilih", "the folder you chose as": "folder yang anda pilih sebagai", "the folder": "folder", "Saved": "Disimpan", "to": "ke", "and": "dan", "Not saved.": "Tidak disimpan.", "If your browser asks to allow multiple downloads, choose Allow.": "Jika pelayar meminta kebenaran untuk beberapa muat turun, pilih Allow.", "Step": "Langkah", "of": "daripada", "The": "", "crew lines are filled in from the FAL file.": "baris krew diisi daripada fail FAL.", "Upload the files": "Muat naik fail", "The FAL file the vessel sent, and the crew list if you have one. They are checked on this computer; nothing is uploaded anywhere.": "Fail FAL yang dihantar oleh kapal, dan senarai krew jika ada. Ia disemak di komputer ini, dan tiada apa-apa dimuat naik ke mana-mana.", "1 · Required": "1 · Wajib", "2 · Optional": "2 · Pilihan", "FAL file": "Fail FAL", "Crew list": "Senarai krew", "Excel (.xls or .xlsx). Drop it here or click to choose": "Excel (.xls atau .xlsx). Letakkan di sini atau klik untuk memilih", "Excel or PDF. Drop it here or click to choose": "Excel atau PDF. Letakkan di sini atau klik untuk memilih", "Remove crew list": "Buang senarai krew", "Convert": "Tukar", "Convert and check crew list": "Tukar dan semak senarai krew", "went to your Downloads folder": "disimpan ke folder Downloads anda", "Excel (.xls or .xlsx) from the vessel. No FAL file? Leave this empty and add the crew list or passports to build one.": "Excel (.xls atau .xlsx) daripada kapal. Tiada fail FAL? Biarkan kosong dan masukkan senarai krew atau pasport untuk membinanya.", "Passport copies": "Salinan pasport", "Photos or PDF, one passport per photo or page. Gives the IC number of Malaysian crew.": "Gambar atau PDF, satu pasport bagi setiap gambar atau halaman. Memberikan nombor IC krew Malaysia.", "Remove passports": "Buang pasport", "Build FAL": "Bina FAL", "Convert and check": "Tukar dan semak", "file": "fail", "files": "fail", "Loading the passport reader…": "Memuatkan pembaca pasport…", "Reading passport": "Membaca pasport", "place of birth": "tempat lahir", "No passport text (MRZ) found": "Teks pasport (MRZ) tidak dijumpai", "Could not read the passports: ": "Pasport tidak dapat dibaca: ", "Not in the FAL crew list": "Tiada dalam senarai krew FAL", "Differences: ": "Perbezaan: ", "Matches the FAL": "Sepadan dengan FAL", "hard to read, check on step 2": "sukar dibaca, semak di langkah 2", "Read": "Dibaca", "passports.": "pasport.", "Malaysian IC numbers added to the Penyatuan file.": "nombor IC Malaysia ditambah ke fail Penyatuan.", "File": "Fail", "Name on passport": "Nama pada pasport", "Passport no.": "No. pasport", "Result": "Keputusan", "Reference lists are still loading. Try again in a moment.": "Senarai rujukan masih dimuatkan. Cuba lagi sebentar.", "To build a FAL, the crew list must be the Excel file. A PDF crew list can only check an existing FAL. You can also build from passport copies alone.": "Untuk membina FAL, senarai krew mesti dalam fail Excel. Senarai krew PDF hanya boleh menyemak FAL yang sedia ada. Anda juga boleh membina FAL daripada salinan pasport sahaja.", "No crew list found in that file. It needs a passport number column and a name column.": "Senarai krew tidak dijumpai dalam fail itu. Ia perlu ada lajur nombor pasport dan lajur nama.", "No crew could be read from those files.": "Tiada krew dapat dibaca daripada fail tersebut.", "passport file": "fail pasport", "passport files": "fail pasport", "Built from": "Dibina daripada", "crew in FAL 4 and FAL 5. FAL 3 (ship stores), FAL 6 and FAL 7 are empty: add them in MMSW if the vessel has any.": "krew dalam FAL 4 dan FAL 5. FAL 3 (stor kapal), FAL 6 dan FAL 7 kosong: tambah dalam MMSW jika kapal ada.", "Malaysian IC numbers go into the Penyatuan file.": "nombor IC Malaysia dimasukkan ke fail Penyatuan."};
+window.FAL_MS = {"Vessel FAL file in, MMSW upload file and Penyatuan crew list out.": "Masukkan fail FAL kapal, dapatkan fail muat naik MMSW dan senarai krew Penyatuan.", "Install app": "Pasang aplikasi", "Help": "Bantuan", "· What's new": "· Apa yang baharu", "New file": "Fail baharu", "Upload FAL file": "Muat naik fail FAL", "From the vessel": "Daripada kapal", "Fix flagged cells": "Betulkan sel bertanda", "Review": "Semak", "Crew list check": "Semakan senarai krew", "Optional": "Pilihan", "Voyage details": "Butiran pelayaran", "For Penyatuan": "Untuk Penyatuan", "Download": "Muat turun", "2 files": "2 fail", "Upload the vessel's FAL file": "Muat naik fail FAL kapal", "The .xls or .xlsx the vessel sent. It is checked and rewritten on this computer; nothing is uploaded anywhere.": "Fail .xls atau .xlsx yang dihantar oleh kapal. Ia disemak dan ditulis semula di komputer ini, dan tiada apa-apa dimuat naik ke mana-mana.", "Drop the FAL file here": "Letakkan fail FAL di sini", "and the crew list too if you have it (Excel or PDF), or click to choose": "berserta senarai krew jika ada (Excel atau PDF), atau klik untuk memilih", "Loading reference lists…": "Memuatkan senarai rujukan…", "Suggested values are filled in where there is one. Change any that are wrong. “Set all” fills a whole column at once.": "Nilai cadangan diisi jika ada. Tukar mana-mana yang salah. “Set all” mengisi seluruh lajur sekali gus.", "Nothing needs your input. Everything was fixed automatically.": "Tiada apa-apa yang perlu diisi. Semuanya telah dibetulkan secara automatik.", "Preview the converted sheets": "Pratonton helaian yang telah ditukar", "Highlighted cells still need checking.": "Sel yang ditanda masih perlu disemak.", "See what was fixed automatically": "Lihat apa yang dibetulkan secara automatik", "Back": "Kembali", "Next: crew list check": "Seterusnya: semakan senarai krew", "Check against a crew list": "Semak dengan senarai krew", "Optional. Upload the crew list as an Excel or PDF file (from the vessel, the manning agent or your own records). Scanned PDFs are read with text recognition, which is slower. Each crew member is matched to the FAL by passport number or name. Different passport and seaman's book numbers, dates of birth, expiry dates, embarkation dates, nationalities or genders are updated in the FAL from the crew list, and Malaysian IC numbers go into the Penyatuan file. Crew who are not found are shown in red.": "Pilihan. Muat naik senarai krew dalam bentuk fail Excel atau PDF (daripada kapal, ejen pengurusan krew atau rekod anda sendiri). PDF imbasan dibaca dengan pengecaman teks, jadi ia lebih perlahan. Setiap krew dipadankan dengan FAL melalui nombor pasport atau nama. Nombor pasport dan buku pelaut, tarikh lahir, tarikh luput, tarikh naik kapal, warganegara atau jantina yang berbeza dikemas kini dalam FAL mengikut senarai krew, dan nombor IC Malaysia dimasukkan ke dalam fail Penyatuan. Krew yang tidak dijumpai ditunjukkan dengan warna merah.", "Choose crew list (Excel or PDF)": "Pilih senarai krew (Excel atau PDF)", "Skip": "Langkau", "These go in the first line of the Penyatuan file. They aren't in the vessel's FAL file.": "Butiran ini dimasukkan ke baris pertama fail Penyatuan. Ia tiada dalam fail FAL kapal.", "Vessel": "Kapal", "Vessel name": "Nama kapal", "Flag": "Bendera", "Agent": "Ejen", "Gross tonnage (optional)": "Tan kasar (pilihan)", "Arriving from": "Tiba dari", "Last port": "Pelabuhan terakhir", "ETA date": "Tarikh ETA", "ETA time": "Masa ETA", "Departing to": "Berlepas ke", "Next port": "Pelabuhan seterusnya", "ETD date": "Tarikh ETD", "ETD time": "Masa ETD", "Prepared (filled automatically: 6 hours before ETA)": "Disediakan (diisi secara automatik: 6 jam sebelum ETA)", "Date": "Tarikh", "Time": "Masa", "Next: download": "Seterusnya: muat turun", "Upload the FAL file to MMSW and send the Penyatuan file to Immigration.": "Muat naik fail FAL ke MMSW dan hantar fail Penyatuan kepada Imigresen.", "Download both files": "Muat turun kedua-dua fail", "Or download one at a time:": "Atau muat turun satu demi satu:", "MMSW upload": "Muat naik MMSW", "Immigration": "Imigresen", "Download FAL file": "Muat turun fail FAL", "Download Penyatuan file": "Muat turun fail Penyatuan", "Convert another file": "Tukar fail lain", "Ready": "Sedia", "Works offline · files stay on this computer": "Fail kekal di komputer ini", "Next: voyage details": "Seterusnya: butiran pelayaran", "PDF checked": "PDF disemak", "checked": "disemak", "Needs attention": "Perlu perhatian", "Done": "Selesai", "ETA": "ETA", "ETD": "ETD", "Crew": "Krew", "Passengers": "Penumpang", "Ship stores": "Stor kapal", "Crew effects": "Barangan krew", "IMDG lines": "Baris IMDG", "Fixed automatically": "Dibetulkan secara automatik", "not found": "tidak dijumpai", "All found": "Semua dijumpai", "Not done": "Belum dibuat", "FAL cells are still empty (step 2).": "sel FAL masih kosong (langkah 2).", "voyage details are missing (step 4).": "butiran pelayaran belum diisi (langkah 4).", "expired passports or seaman's books.": "pasport atau buku pelaut telah tamat tempoh.", "crew were not found in the crew list (step 3).": "krew tidak dijumpai dalam senarai krew (langkah 3).", "Check before uploading:": "Semak sebelum muat naik:", "Everything looks ready for MMSW and Immigration.": "Semuanya sedia untuk MMSW dan Imigresen.", "Drop at most two files: the FAL file and the crew list.": "Letakkan paling banyak dua fail: fail FAL dan senarai krew.", "That looks like a crew list. Drop the FAL file first, or both files together.": "Ini kelihatan seperti senarai krew. Letakkan fail FAL dahulu, atau kedua-dua fail serentak.", "This file has no FAL 3 to FAL 7 sheets, so it does not look like a FAL file.": "Fail ini tiada helaian FAL 3 hingga FAL 7, jadi ia bukan fail FAL.", "Could not read this file: ": "Fail ini tidak dapat dibaca: ", "fixed automatically": "dibetulkan automatik", "cells to check": "sel untuk disemak", "still empty": "masih kosong", "rows in output": "baris dalam fail", "still to fill": "belum diisi", "Nothing to fix": "Tiada yang perlu dibetulkan", "All filled": "Semua diisi", "cells are still empty. Go back to step 2 to fill them, or MMSW may reject it.": "sel masih kosong. Kembali ke langkah 2 untuk mengisinya, atau MMSW mungkin menolak fail ini.", "Ready. All flagged cells have a value.": "Sedia. Semua sel bertanda telah diisi.", "voyage details missing. Go back to step 4.": "butiran pelayaran belum diisi. Kembali ke langkah 4.", "Ready.": "Sedia.", "crew lines.": "baris krew.", "your Downloads folder": "folder Downloads anda", "the folder you chose": "folder yang anda pilih", "the folder you chose as": "folder yang anda pilih sebagai", "the folder": "folder", "Saved": "Disimpan", "to": "ke", "and": "dan", "Not saved.": "Tidak disimpan.", "If your browser asks to allow multiple downloads, choose Allow.": "Jika pelayar meminta kebenaran untuk beberapa muat turun, pilih Allow.", "Step": "Langkah", "of": "daripada", "The": "", "crew lines are filled in from the FAL file.": "baris krew diisi daripada fail FAL.", "Upload the files": "Muat naik fail", "The FAL file the vessel sent, and the crew list if you have one. They are checked on this computer; nothing is uploaded anywhere.": "Fail FAL yang dihantar oleh kapal, dan senarai krew jika ada. Ia disemak di komputer ini, dan tiada apa-apa dimuat naik ke mana-mana.", "1 · Required": "1 · Wajib", "2 · Optional": "2 · Pilihan", "FAL file": "Fail FAL", "Crew list": "Senarai krew", "Excel (.xls or .xlsx). Drop it here or click to choose": "Excel (.xls atau .xlsx). Letakkan di sini atau klik untuk memilih", "Excel or PDF. Drop it here or click to choose": "Excel atau PDF. Letakkan di sini atau klik untuk memilih", "Remove crew list": "Buang senarai krew", "Convert": "Tukar", "Convert and check crew list": "Tukar dan semak senarai krew", "went to your Downloads folder": "disimpan ke folder Downloads anda", "Excel (.xls or .xlsx) from the vessel. No FAL file? Leave this empty and add the crew list or passports to build one.": "Excel (.xls atau .xlsx) daripada kapal. Tiada fail FAL? Biarkan kosong dan masukkan senarai krew atau pasport untuk membinanya.", "Passport copies": "Salinan pasport", "Photos or PDF, one passport per photo or page. Gives the IC number of Malaysian crew.": "Gambar atau PDF, satu pasport bagi setiap gambar atau halaman. Memberikan nombor IC krew Malaysia.", "Remove passports": "Buang pasport", "Build FAL": "Bina FAL", "Convert and check": "Tukar dan semak", "file": "fail", "files": "fail", "Loading the passport reader…": "Memuatkan pembaca pasport…", "Reading passport": "Membaca pasport", "place of birth": "tempat lahir", "No passport text (MRZ) found": "Teks pasport (MRZ) tidak dijumpai", "Could not read the passports: ": "Pasport tidak dapat dibaca: ", "Not in the FAL crew list": "Tiada dalam senarai krew FAL", "Differences: ": "Perbezaan: ", "Matches the FAL": "Sepadan dengan FAL", "hard to read, check on step 2": "sukar dibaca, semak di langkah 2", "Read": "Dibaca", "passports.": "pasport.", "Malaysian IC numbers added to the Penyatuan file.": "nombor IC Malaysia ditambah ke fail Penyatuan.", "File": "Fail", "Name on passport": "Nama pada pasport", "Passport no.": "No. pasport", "Result": "Keputusan", "Reference lists are still loading. Try again in a moment.": "Senarai rujukan masih dimuatkan. Cuba lagi sebentar.", "To build a FAL, the crew list must be the Excel file. A PDF crew list can only check an existing FAL. You can also build from passport copies alone.": "Untuk membina FAL, senarai krew mesti dalam fail Excel. Senarai krew PDF hanya boleh menyemak FAL yang sedia ada. Anda juga boleh membina FAL daripada salinan pasport sahaja.", "No crew list found in that file. It needs a passport number column and a name column.": "Senarai krew tidak dijumpai dalam fail itu. Ia perlu ada lajur nombor pasport dan lajur nama.", "No crew could be read from those files.": "Tiada krew dapat dibaca daripada fail tersebut.", "passport file": "fail pasport", "passport files": "fail pasport", "Built from": "Dibina daripada", "crew in FAL 4 and FAL 5. FAL 3 (ship stores), FAL 6 and FAL 7 are empty: add them in MMSW if the vessel has any.": "krew dalam FAL 4 dan FAL 5. FAL 3 (stor kapal), FAL 6 dan FAL 7 kosong: tambah dalam MMSW jika kapal ada.", "Malaysian IC numbers go into the Penyatuan file.": "nombor IC Malaysia dimasukkan ke fail Penyatuan.", "Crew lists": "Senarai krew", "Excel, Word or PDF. You can add several; they are combined.": "Excel, Word atau PDF. Anda boleh tambah beberapa fail; ia akan digabungkan.", "Choose crew lists (Excel, Word or PDF)": "Pilih senarai krew (Excel, Word atau PDF)", "Reading passport file": "Membaca fail pasport", "page": "halaman", "This Word file has no document text.": "Fail Word ini tiada teks dokumen.", "No table found in this Word file. The crew list must be a table.": "Tiada jadual dalam fail Word ini. Senarai krew mesti dalam bentuk jadual.", "Old Word (.doc) files cannot be read. Save it as .docx or PDF and try again.": "Fail Word lama (.doc) tidak dapat dibaca. Simpan sebagai .docx atau PDF dan cuba lagi.", "no crew list found (it needs a passport number column and a name column)": "senarai krew tidak dijumpai (perlu lajur nombor pasport dan lajur nama)", "Not read:": "Tidak dibaca:", "scanned PDF, the table could not be read. Use the Excel or Word crew list, or passport copies.": "PDF imbasan, jadual tidak dapat dibaca. Gunakan senarai krew Excel atau Word, atau salinan pasport.", "Its line is left empty for you to fill in on step 2.": "Barisnya dibiarkan kosong untuk anda isi di langkah 2.", "hard to read. Only the parts that could be confirmed were filled in; type the rest on step 2.": "sukar dibaca. Hanya bahagian yang dapat disahkan diisi; taip yang selebihnya di langkah 2."};
 window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><button data-close aria-label=\"Tutup\">×</button></div><div class=\"bd\">\n<h3>5 langkah</h3>\n<ol>\n<li><b>Muat naik fail.</b> Fail FAL yang dihantar oleh kapal (.xls atau .xlsx), berserta senarai krew dan salinan pasport jika ada. Tiada fail FAL? Biarkan kotak pertama kosong dan aplikasi akan membinanya daripada senarai krew dan pasport. Aplikasi membetulkan format yang diperlukan MMSW dengan sendirinya.</li>\n<li><b>Betulkan sel bertanda.</b> Hanya sel yang tidak dapat dibetulkan oleh aplikasi ditunjukkan, contohnya butiran IMDG yang kosong atau pelabuhan yang tidak dikenali. \"Tiada yang perlu dibetulkan\" bermaksud anda boleh teruskan.</li>\n<li><b>Semakan senarai krew</b> (pilihan). Muat naik senarai krew (Excel atau PDF, termasuk susunan IMO dua baris). Nombor pasport, tarikh lahir, tarikh luput, buku pelaut dan tarikh naik kapal yang berbeza dikemas kini mengikut senarai krew.</li>\n<li><b>Butiran pelayaran.</b> Bendera, pelabuhan, ETA dan ETD untuk fail Penyatuan. Taip masa seperti 0830 atau 8.30, aplikasi akan menukarnya kepada 08:30. Tekan Enter untuk ke kotak seterusnya.</li>\n<li><b>Muat turun.</b> Semak ringkasan, kemudian muat turun \"NAMA KAPAL-FAL.xls\" untuk MMSW dan \"FORMAT PENYATUAN (KAPAL) - ddmmyy.xlsx\". Edge dan Chrome akan bertanya di mana hendak menyimpan.</li>\n</ol>\n<h3>Maksud warna</h3>\n<ul>\n<li><span class=\"sw\" style=\"background:#fde7e9\"></span><b>Merah:</b> krew dalam FAL tiada dalam senarai krew, pasport atau buku pelaut telah tamat tempoh, atau masa tidak sah. Semak perkara ini sebelum muat naik.</li>\n<li><span class=\"sw\" style=\"background:#fff4ce\"></span><b>Kuning:</b> nilai telah ditukar mengikut senarai krew. Sila semak.</li>\n<li><b>Tanda ✓ hijau pada langkah:</b> langkah selesai. <b>Titik merah:</b> langkah itu perlu perhatian.</li>\n</ul>\n<h3>Jika MMSW menolak fail</h3>\n<ul>\n<li>Baca ralat yang ditunjukkan MMSW. Ia menyebut helaian, baris dan lajur.</li>\n<li>Buka semula fail FAL dalam aplikasi ini dan semak baris itu di langkah 2.</li>\n<li>Ambil tangkapan skrin ralat MMSW dan hantar kepada orang yang berkongsi aplikasi ini dengan anda, supaya pembetulan boleh ditambah untuk semua.</li>\n</ul>\n<h3>Perlu tahu</h3>\n<ul>\n<li>Fail tidak pernah keluar dari komputer anda. Aplikasi berfungsi dalam pelayar dan tiada apa-apa dimuat naik.</li>\n<li>Membaca senarai krew PDF memerlukan sambungan internet. Fail Excel boleh digunakan tanpa internet.</li>\n<li>Tekan Ctrl+F5 untuk memastikan anda menggunakan versi terkini.</li>\n</ul>\n</div>";
 </script>
 <script>
@@ -404,17 +404,17 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
     .catch(() => { $('loading').textContent = 'Could not load the reference lists. Reload the page.'; });
 
   // ---------- step 1: FAL file box and crew list box ----------
-  let pendFal = null, pendCrew = null, pendPass = [], builtFrom = null;
+  let pendFal = null, pendCrew = [], pendPass = [], builtFrom = null;
   const isPdf = f => /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
   const isImg = f => /^image\//.test(f.type) || /\.(jpe?g|png|bmp|webp|gif|tiff?)$/i.test(f.name);
   async function isFalFile(f) { if (isPdf(f) || isImg(f)) return false; try { return XLSX.read(await f.arrayBuffer(), { type: 'array', bookSheets: true }).SheetNames.some(n => /FAL\s*[3-7]/i.test(n)); } catch (e) { return false; } }
   function showPicks() {
     $('pickFal').textContent = pendFal ? '✓ ' + pendFal.name : ''; $('drop').classList.toggle('has', !!pendFal);
-    $('pickCrew').textContent = pendCrew ? '✓ ' + pendCrew.name : ''; $('drop2').classList.toggle('has', !!pendCrew);
+    $('pickCrew').textContent = pendCrew.length ? '✓ ' + (pendCrew.length === 1 ? pendCrew[0].name : `${pendCrew.length} ${T('files')}`) : ''; $('drop2').classList.toggle('has', pendCrew.length > 0);
     $('pickPass').textContent = pendPass.length ? `✓ ${pendPass.length} ${pendPass.length === 1 ? T('file') : T('files')}` : ''; $('drop3').classList.toggle('has', pendPass.length > 0);
-    $('go1').disabled = !(pendFal || pendCrew || pendPass.length);
-    $('clearCrew').classList.toggle('hide', !pendCrew); $('clearPass').classList.toggle('hide', !pendPass.length);
-    $('go1').textContent = !pendFal && (pendCrew || pendPass.length) ? T('Build FAL') : (pendCrew || pendPass.length) ? T('Convert and check') : T('Convert');
+    $('go1').disabled = !(pendFal || pendCrew.length || pendPass.length);
+    $('clearCrew').classList.toggle('hide', !pendCrew.length); $('clearPass').classList.toggle('hide', !pendPass.length);
+    $('go1').textContent = !pendFal && (pendCrew.length || pendPass.length) ? T('Build FAL') : (pendCrew.length || pendPass.length) ? T('Convert and check') : T('Convert');
   }
   // a file goes where it belongs: FAL 3-7 sheets = FAL file, photos (or PDFs dropped on the passport box) = passports, the rest = crew list
   async function pick(files, box) {
@@ -423,7 +423,7 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
       if (await isFalFile(f)) pendFal = f;
       else if (isImg(f) || (box === 'pass' && isPdf(f))) { if (!pendPass.some(x => x.name === f.name && x.size === f.size)) pendPass.push(f); }
       else if (box === 'fal' && files.length === 1 && !isPdf(f)) showErr(T('This file has no FAL 3 to FAL 7 sheets, so it does not look like a FAL file.'));
-      else pendCrew = f;
+      else if (!pendCrew.some(x => x.name === f.name && x.size === f.size)) pendCrew.push(f);
     }
     showPicks();
   }
@@ -435,18 +435,18 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
     el.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $(inp).click(); } });
     $(inp).addEventListener('change', ev => { const fs = [...ev.target.files]; ev.target.value = ''; if (fs.length) pick(fs, box); });
   });
-  $('clearCrew').addEventListener('click', e => { e.preventDefault(); pendCrew = null; showPicks(); });
+  $('clearCrew').addEventListener('click', e => { e.preventDefault(); pendCrew = []; showPicks(); });
   $('clearPass').addEventListener('click', e => { e.preventDefault(); pendPass = []; showPicks(); });
   $('go1').addEventListener('click', async () => {
-    const crewFile = pendCrew, passFiles = pendPass.slice(), bs = $('buildStatus');
+    const crewFiles = pendCrew.slice(), passFiles = pendPass.slice(), bs = $('buildStatus');
     $('go1').disabled = true; bs.textContent = '';
     try {
       if (pendFal) {
-        const ok = await load(pendFal, !!(crewFile || passFiles.length));
+        const ok = await load(pendFal, !!(crewFiles.length || passFiles.length));
         if (!ok) return;
-        if (crewFile) { go(3); await checkCrewList(crewFile); }
+        if (crewFiles.length) { go(3); await checkCrewList(crewFiles); }
         if (passFiles.length) { go(3); await checkPassports(passFiles); }
-      } else await buildFal(crewFile, passFiles, bs);
+      } else await buildFal(crewFiles, passFiles, bs);
     } finally { showPicks(); }
   });
   // ---------- steps ----------
@@ -467,7 +467,7 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
     setTimeout(() => focusFirst(n), 0);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-step]'); if (!b || b.disabled) return; go(+(b.dataset.go || b.dataset.step)); });
-  $('again').addEventListener('click', () => { res = null; pendFal = null; pendCrew = null; pendPass = []; $('buildStatus').textContent = ''; $('passSec').classList.add('hide'); showPicks(); $('again').classList.add('hide'); ['s1', 's2'].forEach((id, i) => $(id).textContent = ['From the vessel', 'Review'][i]); expiryReport(); go(1); });
+  $('again').addEventListener('click', () => { res = null; pendFal = null; pendCrew = []; pendPass = []; $('buildStatus').textContent = ''; $('passSec').classList.add('hide'); showPicks(); $('again').classList.add('hide'); ['s1', 's2'].forEach((id, i) => $(id).textContent = ['From the vessel', 'Review'][i]); expiryReport(); go(1); });
   $('again2').addEventListener('click', () => $('again').click());
   let ccState = null; // result of the crew list check: { missing: n }
   function stepState() { // per step: 'ok' (done), 'warn' (needs attention) or ''
@@ -814,6 +814,117 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
     ['ic', k => /\bIC\b|NRIC|MYKAD|IDENTITY CARD|KAD PENGENALAN/.test(k)]
   ];
   const fieldOf = k => { if (!k) return null; const f = FIELD.find(([, t]) => t(k)); return f ? f[0] : null; };
+  // Word (.docx) crew list: each table becomes a sheet; the text above the first table is kept for the vessel name
+  function docxTables(buf) {
+    const z = XLSX.CFB.read(new Uint8Array(buf), { type: 'array' });
+    const e = XLSX.CFB.find(z, 'word/document.xml') || XLSX.CFB.find(z, '/word/document.xml');
+    if (!e) throw new Error(T('This Word file has no document text.'));
+    const xml = new TextDecoder().decode(e.content), W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const doc = new DOMParser().parseFromString(xml, 'application/xml'), body = doc.getElementsByTagNameNS(W, 'body')[0];
+    const ptext = p => [...p.getElementsByTagNameNS(W, 't')].map(t => t.textContent).join('').trim();
+    const kids = (el, name) => [...el.childNodes].filter(n => n.localName === name);
+    const wb = XLSX.utils.book_new(); let before = [], n = 0;
+    for (const el of [...body.childNodes]) {
+      if (el.localName === 'p') { const t = ptext(el); if (t) before.push([t]); continue; }
+      if (el.localName !== 'tbl') continue;
+      const aoa = before.slice(-15); before = [];
+      for (const tr of kids(el, 'tr')) {
+        const row = [];
+        for (const tc of kids(tr, 'tc')) {
+          row.push(kids(tc, 'p').map(ptext).filter(Boolean).join(' '));
+          const pr = kids(tc, 'tcPr')[0], gs = pr && kids(pr, 'gridSpan')[0], span = gs ? +gs.getAttributeNS(W, 'val') || +gs.getAttribute('w:val') || 1 : 1;
+          for (let k = 1; k < span; k++) row.push('');
+        }
+        aoa.push(row);
+      }
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Table ' + (++n));
+    }
+    if (!n) throw new Error(T('No table found in this Word file. The crew list must be a table.'));
+    return wb;
+  }
+  // text PDF crew list: rebuild the table from where the words sit on the page (scanned PDFs return null)
+  async function pdfTables(buf) {
+    await loadPdfJs();
+    const doc = await pdfjsLib.getDocument({ data: buf }).promise;
+    const rows = []; let chars = 0;
+    for (let p = 1; p <= doc.numPages; p++) {
+      const page = await doc.getPage(p), tc = await page.getTextContent(), pr = [];
+      for (const it of tc.items) {
+        if (!it.str || !it.str.trim()) continue; chars += it.str.length;
+        const y = it.transform[5], x = it.transform[4];
+        let r = pr.find(r => Math.abs(r.y - y) < 3); if (!r) pr.push(r = { y, items: [] });
+        r.items.push({ x, w: it.width || 0, s: it.str.trim() });
+      }
+      pr.sort((a, b) => b.y - a.y).forEach(r => { r.items.sort((a, b) => a.x - b.x); r.page = p; rows.push(r); });
+    }
+    if (chars < 80) return null;
+    const near = (a, b) => a.page === b.page && Math.abs(a.y - b.y) < 15;
+    // header: a block of lines with no digits that holds a passport title and a name title (titles can wrap over 2-3 lines)
+    let hi = -1, j = -1;
+    for (let k = 0; k < rows.length && hi < 0; k++) {
+      let e = k; while (rows[e + 1] && near(rows[e], rows[e + 1]) && !/\d/.test(rows[e + 1].items.map(i => i.s).join(''))) e++;
+      const t = ck(rows.slice(k, e + 1).map(r => r.items.map(i => i.s).join(' ')).join(' '));
+      if (/PASSPORT/.test(t) && /NAME/.test(t) && !/\d/.test(rows[k].items.map(i => i.s).join(''))) { hi = k; j = e + 1; }
+    }
+    if (hi < 0) return null;
+    // columns: words of the header block that overlap left to right belong to one title
+    const head = [];
+    rows.slice(hi, j).forEach(r => r.items.forEach(i => {
+      const h = head.find(h => i.x < h.x + h.w + 3 && i.x + i.w > h.x - 3);
+      if (h) { h.parts.push(i.s); const r2 = Math.max(h.x + h.w, i.x + i.w); h.x = Math.min(h.x, i.x); h.w = r2 - h.x; }
+      else head.push({ x: i.x, w: i.w, parts: [i.s] });
+    }));
+    head.sort((a, b) => a.x - b.x).forEach(h => { h.s = h.parts.join(' '); });
+    const col = x => { let k = 0; head.forEach((h, n) => { if (x >= h.x - 6) k = n; }); return k; };
+    const pcol = head.findIndex(h => fieldOf(ck(h.s)) === 'passport');
+    const aoa = rows.slice(0, hi).map(r => [r.items.map(i => i.s).join(' ')]);
+    aoa.push(head.map(h => h.s));
+    // cells that wrap over several lines: each line without a passport number joins the nearest line that has one
+    const data = rows.slice(j).map(r => { const row = head.map(() => ''); r.items.forEach(i => { const k = col(i.x); row[k] = row[k] ? row[k] + ' ' + i.s : i.s; }); return { r, row, parts: [] }; });
+    const anchors = pcol >= 0 ? data.filter(d => d.row[pcol]) : data;
+    const glue = (a, b) => (!a ? b : !b ? a : a + (/[\d\/-]$/.test(a) && /^\d/.test(b) ? '' : ' ') + b);
+    for (const d of data) {
+      if (anchors.includes(d)) { d.parts.push(d); continue; }
+      let best = null; anchors.forEach(an => { if (near(an.r, d.r) && (!best || Math.abs(an.r.y - d.r.y) < Math.abs(best.r.y - d.r.y))) best = an; });
+      if (best) { best.parts.push(d); d.used = true; }
+    }
+    for (const d of data) {
+      if (d.used) continue;
+      if (d.parts.length > 1) { const ps = d.parts.sort((a, b) => b.r.y - a.r.y); d.row = head.map((h, k) => ps.reduce((t, x) => glue(t, x.row[k]), '')); }
+      aoa.push(d.row);
+    }
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'PDF'); return wb;
+  }
+  async function crewTables(file) {
+    const buf = await file.arrayBuffer();
+    if (/\.docx$/i.test(file.name)) return docxTables(buf);
+    if (/\.doc$/i.test(file.name)) throw new Error(T('Old Word (.doc) files cannot be read. Save it as .docx or PDF and try again.'));
+    if (isPdf(file)) return pdfTables(buf);
+    return XLSX.read(buf, { cellDates: false });
+  }
+  // several crew lists: one line per person (by passport number, else name); later files fill what earlier ones left empty
+  function mergeCrew(lists) {
+    const out = []; out.vessel = ''; out.flag = '';
+    for (const l of lists) {
+      out.vessel = out.vessel || l.vessel || ''; out.flag = out.flag || l.flag || '';
+      for (const m of l) {
+        const k = out.findIndex(o => (m.passportNo && o.passportNo === m.passportNo) || sameName(o.surname + o.given, m.surname + m.given));
+        if (k < 0) { out.push({ ...m }); continue; }
+        const o = out[k]; Object.keys(m).forEach(f => { if (f !== 'checks' && m[f] && !o[f]) o[f] = m[f]; });
+      }
+    }
+    return out;
+  }
+  // read every crew list file: returns { list, scanned: [PDFs with no readable table], errors: [] }
+  async function readCrewFiles(files, st) {
+    const lists = [], scanned = [], errors = [];
+    for (const f of files) {
+      if (st) st.textContent = `${T('Reading')} ${f.name}…`;
+      try { const wb = await crewTables(f); const l = wb ? readCrewList(wb) : []; if (l.length) lists.push(l); else if (isPdf(f)) scanned.push(f); else errors.push(`${f.name}: ${T('no crew list found (it needs a passport number column and a name column)')}`); }
+      catch (e) { errors.push(`${f.name}: ${e.message}`); }
+    }
+    return { list: mergeCrew(lists), scanned, errors };
+  }
   function readCrewList(wb) {
     const out = [];
     for (const n of wb.SheetNames) {
@@ -844,6 +955,8 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
         let surname = String(g('surname')).trim(), given = String(g('given')).trim();
         if (top.surname == null) { const full = String(g('full')).trim().replace(/\s+/g, ' '); const p = full.includes(',') ? full.split(',') : [full, '']; surname = p[0].trim(); given = (p[1] || '').trim(); }
         if (!pn && (!surname || /\d/.test(surname))) continue; // blank or footer rows (signature, date)
+        if (fieldOf(ck(g('passport'))) === 'passport') continue; // the header repeated on a new page
+        if (!pn && !ck(g('dob')) && !ck(g('rank')) && !ck(g('nationality'))) continue; // a name-only line under the table (signature, remarks)
         if (two) r++; // the second row of this crew member has been used
         const d1 = FalConvert.toDate(g('dob'), 'past'), d2 = FalConvert.toDate(g('expiry'), 'future');
         const d3 = FalConvert.toDate(g('seamanExpiry'), 'future'), d4 = FalConvert.toDate(g('joined'), 'past');
@@ -860,7 +973,7 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
       if (out.length) {
         // vessel name and flag from the lines above the table, e.g. "1. Name of ship" with "SAN PEDRO" under it
         const label = re => { for (let i = 0; i < hr; i++) for (let j = 0; j < aoa[i].length; j++) {
-          const v = String(aoa[i][j] || ''), k = ck(v).replace(/^\d+ /, ''); if (!re.test(k)) continue;
+          const v = String(aoa[i][j] || ''), k = ck(v.split(':')[0]).replace(/^\d+ /, ''); if (!re.test(k)) continue;
           const after = v.includes(':') ? v.split(':').slice(1).join(':').trim() : '';
           const below = i + 1 < hr ? String(aoa[i + 1][j] || '').trim() : '';
           const next = aoa[i].slice(j + 1).map(x => String(x).trim()).find(Boolean) || '';
@@ -946,12 +1059,21 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
     });
     return results;
   }
-  $('ppFiles').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) checkCrewList(f); });
-  async function checkCrewList(file) {
-    if (!file || !res) return;
+  $('ppFiles').addEventListener('change', e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) checkCrewList(fs); });
+  async function checkCrewList(files) {
+    files = [].concat(files || []).filter(Boolean);
+    if (!files.length || !res) return;
+    const st = $('ppStatus'); st.classList.remove('bad');
+    const r = await readCrewFiles(files, st);
+    if (r.list.length) await checkCrewTable(r.list, files.filter(f => !r.scanned.includes(f)).map(f => f.name).join(', '));
+    else if (!r.scanned.length) { st.textContent = r.errors.join(' · ') || T('No crew list found in that file. It needs a passport number column and a name column.'); return; }
+    for (const f of r.scanned) await checkCrewPdf(f); // scanned PDFs: find each FAL crew member in the recognised text
+    if (r.errors.length) st.textContent += ' ' + T('Not read:') + ' ' + r.errors.join(' · ');
+  }
+  async function checkCrewPdf(file) {
     const st = $('ppStatus'), rowsOut = []; st.classList.remove('bad');
     const crew = res.sheets.find(s => /FAL 5/.test(s.name)).rows, used = new Set();
-    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+    {
       st.textContent = 'Reading the PDF…';
       let lines; try { lines = await pdfLines(file, st); } catch (err) { st.textContent = 'Could not read that PDF: ' + err.message; return; }
       const out = crossCheckPdf(lines, crew);
@@ -971,9 +1093,11 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
       $('ppNext').textContent = T('Next: voyage details'); $('s3').textContent = T('PDF checked');
       ccState = { missing: nf }; render(); updateTabs(); return;
     }
-    let list;
-    try { list = readCrewList(XLSX.read(await file.arrayBuffer(), { cellDates: false })); } catch (err) { st.textContent = 'Could not read that file: ' + err.message; return; }
-    if (!list.length) { st.textContent = 'No crew list found in that file. It needs a passport number column and a name column.'; return; }
+  }
+  async function checkCrewTable(list, fname) {
+    const st = $('ppStatus'), rowsOut = []; st.classList.remove('bad');
+    const crew = res.sheets.find(s => /FAL 5/.test(s.name)).rows, used = new Set();
+    const file = { name: fname };
     for (const m of list) {
       const who = `${m.surname} ${m.given}`.trim();
       const hit = matchCrew(m, crew, used);
@@ -1009,10 +1133,11 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
     st.textContent = T('Loading the passport reader…');
     const w = await getOcr(), out = [];
     let n = 0;
-    for (const f of files) {
+    for (let fi = 0; fi < files.length; fi++) {
+      const f = files[fi];
       let pages; try { pages = await passportCanvases(f); } catch (e) { out.push({ file: f.name, err: e.message }); continue; }
       for (let i = 0; i < pages.length; i++) {
-        n++; st.textContent = `${T('Reading passport')} ${n}…`;
+        n++; st.textContent = `${T('Reading passport file')} ${fi + 1} ${T('of')} ${files.length}${pages.length > 1 ? ` (${T('page')} ${i + 1} ${T('of')} ${pages.length})` : ''}: ${f.name}…`;
         let best = null, bestImg = null;
         for (const r of crops(pages[i])) {
           const { data } = await w.recognize(r);
@@ -1020,10 +1145,10 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
           if (m && (!best || (m.valid && !best.valid))) { best = m; bestImg = r; }
           if (best && best.valid) break;
         }
-        // Malaysian passports: place of birth is printed under "Tempat Lahir / Place of Birth" (not in the MRZ)
-        if (best && best.nationality === 'MYS') {
+        // place of birth is printed on the page, not in the MRZ: look for it on any passport that read cleanly
+        if (best && best.valid) {
           try {
-            st.textContent = `${T('Reading passport')} ${n}… (${T('place of birth')})`;
+            st.textContent = `${T('Reading passport file')} ${fi + 1} ${T('of')} ${files.length}: ${f.name} (${T('place of birth')})…`;
             const tw = await getTextOcr(), lines = (await tw.recognize(bestImg)).data.text.split('\n');
             // the place is printed on the same line as the date of birth ("19 FEB 1989   SARAWAK")
             const [dd, , yyyy] = best.dob.split('/');
@@ -1035,6 +1160,8 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
             if (place.length >= 3 && place.length <= 30) best.birthPlace = place;
           } catch (e) {}
         }
+        // fewer than 2 of the passport number / birth date / expiry check digits right: treat as not read, so nothing wrong is filled in
+        if (best && [best.checks.passport, best.checks.dob, best.checks.expiry].filter(Boolean).length < 2) best = null;
         const label = pages.length > 1 ? `${f.name} p.${i + 1}` : f.name;
         out.push(best ? Object.assign(best, { file: label }) : { file: label, err: T('No passport text (MRZ) found') });
       }
@@ -1051,7 +1178,7 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
       const hit = matchCrew(m, crew, used);
       if (!hit) { rows.push(['miss', m.file, `${m.surname} ${m.given}`, m.passportNo, T('Not in the FAL crew list')]); continue; }
       used.add(hit.i);
-      const issues = comparePassport(m, hit.i, m.file, m.valid, 'the passport copy');
+      const issues = comparePassport(m.valid ? m : Object.assign({}, m, { nationality: '', sex: '', ic: '', checks: { passport: false, dob: false, expiry: false } }), hit.i, m.file, m.valid, 'the passport copy');
       rows.push([issues.length ? 'diff' : '', m.file, `${m.surname} ${m.given}`, m.passportNo, (m.ic ? 'IC ' + m.ic + ' · ' : '') + (issues.length ? T('Differences: ') + issues.join(', ') : T('Matches the FAL')) + (m.valid ? '' : ' · ' + T('hard to read, check on step 2'))]);
     }
     const ok = list.filter(m => !m.err).length, ics = rows.filter(r => /^IC \d/.test(r[4])).length;
@@ -1061,31 +1188,35 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
     render(); updateTabs();
   }
   // ---------- no FAL file: build one from the crew list and/or passport copies ----------
-  async function buildFal(crewFile, passFiles, st) {
+  async function buildFal(crewFiles, passFiles, st) {
     showErr('');
     if (!master) { showErr(T('Reference lists are still loading. Try again in a moment.')); return; }
     let list = [];
-    if (crewFile) {
-      if (isPdf(crewFile)) { showErr(T('To build a FAL, the crew list must be the Excel file. A PDF crew list can only check an existing FAL. You can also build from passport copies alone.')); return; }
-      try { list = readCrewList(XLSX.read(await crewFile.arrayBuffer(), { cellDates: false })); } catch (e) { showErr(T('Could not read this file: ') + e.message); return; }
-      if (!list.length && !passFiles.length) { showErr(T('No crew list found in that file. It needs a passport number column and a name column.')); return; }
+    const notRead = [];
+    if (crewFiles.length) {
+      const r = await readCrewFiles(crewFiles, st);
+      list = r.list; notRead.push(...r.errors, ...r.scanned.map(f => `${f.name}: ${T('scanned PDF, the table could not be read. Use the Excel or Word crew list, or passport copies.')}`));
+      if (!list.length && !passFiles.length) { showErr(notRead.join(' · ') || T('No crew list found in that file. It needs a passport number column and a name column.')); return; }
     }
     const vessel = list.vessel || '', flag = list.flag || '';
     let pass = [];
     if (passFiles.length) { try { pass = await readPassports(passFiles, st); } catch (e) { showErr(T('Could not read the passports: ') + e.message); return; } }
     // passports fill and correct the crew list; a passport with no crew list line adds a crew member
     const used = new Set(), passLog = [];
+    const blank = () => ({ surname: '', given: '', rank: '', birthPlace: '', passportNo: '', dob: '', expiry: '', seaman: '', seamanExpiry: '', joined: '', nationality: '', sex: '', ic: '' });
     for (const m of pass) {
-      if (m.err) { passLog.push(`${m.file}: ${m.err}`); continue; }
+      // nothing readable: add an empty line so the person can type this crew member in on step 2
+      if (m.err) { list.push(Object.assign(blank(), { _file: m.file })); passLog.push(`${m.file}: ${m.err}. ${T('Its line is left empty for you to fill in on step 2.')}`); continue; }
       const pn = m.passportNo;
       let k = list.findIndex((c, j) => !used.has(j) && c.passportNo === pn);
       if (k < 0) k = list.findIndex((c, j) => !used.has(j) && sameName(c.surname + c.given, m.surname + m.given));
-      if (k < 0) { list.push({ surname: m.surname, given: m.given, rank: '', birthPlace: '', passportNo: '', dob: '', expiry: '', seaman: '', seamanExpiry: '', joined: '', nationality: '', sex: '', ic: '' }); k = list.length - 1; }
+      if (k < 0) { list.push(Object.assign(blank(), m.valid ? { surname: m.surname, given: m.given } : { _file: m.file })); k = list.length - 1; }
       used.add(k);
-      const c = list[k], take = (f, v, ok) => { if (v && (ok || !c[f])) c[f] = v; };
+      // only values the passport's own check digits confirm are used; the rest stays empty (or as the crew list has it)
+      const c = list[k], take = (f, v, ok) => { if (v && ok) c[f] = v; };
       take('passportNo', m.passportNo, m.checks.passport); take('dob', m.dob, m.checks.dob); take('expiry', m.expiry, m.checks.expiry);
-      take('nationality', m.nationality, m.valid); take('sex', m.sex, m.valid); take('ic', m.ic, true); take('birthPlace', m.birthPlace, false);
-      if (!m.valid) passLog.push(`${m.file}: ${T('hard to read, check on step 2')}`);
+      take('nationality', m.nationality, m.valid); take('sex', m.sex, m.valid); take('ic', m.ic, m.valid); take('birthPlace', m.birthPlace, m.valid && !c.birthPlace);
+      if (!m.valid) passLog.push(`${m.file}: ${T('hard to read. Only the parts that could be confirmed were filled in; type the rest on step 2.')}`);
     }
     if (!list.length) { showErr(T('No crew could be read from those files.')); return; }
     const country = iso => Object.keys(window.FAL_ISO3).find(k => window.FAL_ISO3[k] === iso) || iso;
@@ -1104,11 +1235,11 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
     const s4 = res.sheets.find(x => /FAL 4/.test(x.name)), s5 = res.sheets.find(x => /FAL 5/.test(x.name));
     list.forEach((c, i) => { if (!c.rank) [s5, s4].forEach(sh => { if (!res.flags.some(f => f.sheet === sh.name && f.row === i && f.col === 2)) res.flags.push({ sheet: sh.name, row: i, col: 2, value: '', msg: 'Rank missing (not on the passport)' }); }); });
     ccState = { missing: 0, n: list.length };
-    builtFrom = [crewFile && crewFile.name, passFiles.length && `${passFiles.length} ${passFiles.length === 1 ? T('passport file') : T('passport files')}`].filter(Boolean).join(' + ');
+    builtFrom = [crewFiles.map(f => f.name).join(', '), passFiles.length && `${passFiles.length} ${passFiles.length === 1 ? T('passport file') : T('passport files')}`].filter(Boolean).join(' + ');
     if (vessel) $('p_vessel').value = vessel;
     if (flag && !$('p_flag').value) $('p_flag').value = flag;
     const nIc = list.filter(c => c.ic).length;
-    $('builtNote').innerHTML = `<b>${T('Built from')} ${esc(builtFrom)}.</b> ${list.length} ${T('crew in FAL 4 and FAL 5. FAL 3 (ship stores), FAL 6 and FAL 7 are empty: add them in MMSW if the vessel has any.')}${nIc ? ' ' + nIc + ' ' + T('Malaysian IC numbers go into the Penyatuan file.') : ''}${passLog.length ? '<br>' + passLog.map(esc).join('<br>') : ''}`;
+    $('builtNote').innerHTML = `<b>${T('Built from')} ${esc(builtFrom)}.</b> ${list.length} ${T('crew in FAL 4 and FAL 5. FAL 3 (ship stores), FAL 6 and FAL 7 are empty: add them in MMSW if the vessel has any.')}${nIc ? ' ' + nIc + ' ' + T('Malaysian IC numbers go into the Penyatuan file.') : ''}${passLog.concat(notRead).length ? '<br>' + passLog.concat(notRead).map(esc).join('<br>') : ''}`;
     $('builtNote').classList.remove('hide');
     st.textContent = ''; render(); go(2);
   }
@@ -1205,8 +1336,12 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
   }
   $('langBtn').addEventListener('click', () => { lang = lang === 'ms' ? 'en' : 'ms'; try { localStorage.setItem('falLang', lang); } catch (e) {} applyLang(); });
   // ---------- version, what's new, help, install ----------
-  const APP_VERSION = '2.3';
+  const APP_VERSION = '2.4';
   const CHANGES = [
+    ['2.4', '23 Dec 2026', [
+      'Crew lists can be Excel, Word (.docx) or PDF, and you can add several at once: they are combined into one list.',
+      'Passports of every nationality are read the same way. Anything the reader cannot confirm is left empty for you to fill in on step 2.',
+      'The passport counter shows which file (and page) is being read.']],
     ['2.3', '23 Dec 2026', [
       'No FAL file? Build one from the crew list (Excel) and/or passport copies. FAL 4 and FAL 5 are filled for every crew member.',
       'Passport copies box on step 1 (photos or PDF). Malaysian IC numbers go into the Penyatuan file, and the place of birth is read from Malaysian passports.',
