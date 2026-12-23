@@ -166,7 +166,7 @@ legend{font-weight:600;padding:0 6px;font-size:13px;color:var(--acc)}
 
     <section class="panel hide" data-panel="3" id="ppSec">
       <h2>Check against a crew list</h2>
-      <p class="sub">Optional. Upload the crew list as an Excel or PDF file (from the vessel, the manning agent or your own records). Scanned PDFs are read with text recognition, which is slower. Each crew member is matched to the FAL by passport number or name. Different passport numbers, dates of birth, expiry dates, nationalities or genders are updated in the FAL from the crew list, and Malaysian IC numbers go into the Penyatuan file. Crew who are not found are shown in red.</p>
+      <p class="sub">Optional. Upload the crew list as an Excel or PDF file (from the vessel, the manning agent or your own records). Scanned PDFs are read with text recognition, which is slower. Each crew member is matched to the FAL by passport number or name. Different passport and seaman's book numbers, dates of birth, expiry dates, embarkation dates, nationalities or genders are updated in the FAL from the crew list, and Malaysian IC numbers go into the Penyatuan file. Crew who are not found are shown in red.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
         <button class="big" id="ppBtn">Choose crew list (Excel or PDF)</button>
         <input id="ppFiles" type="file" accept=".xls,.xlsx,.xlsm,.csv,.pdf" class="hide">
@@ -1218,6 +1218,9 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
       const country = Object.keys(window.FAL_ISO3).find(k => window.FAL_ISO3[k] === m.nationality);
       if (country) add(3, country, 'Nationality');
     }
+    if (m.seaman && v(12).replace(/\W/g, '').toUpperCase() !== m.seaman) add(12, m.seaman, "Seaman's book number");
+    if (m.seamanExpiry && v(13) !== m.seamanExpiry) add(13, m.seamanExpiry, "Seaman's book expiry");
+    if (m.joined && v(7) !== m.joined) add(7, m.joined, 'Date of embarkation');
     const g = m.sex === 'F' ? 'Female' : m.sex === 'M' ? 'Male' : '';
     if (g && v(6) && v(6) !== g) add(6, g, 'Gender');
     if (!sameName(v(0) + v(1), m.surname + m.given)) issues.push(`name on crew list: ${m.surname} ${m.given}`);
@@ -1226,43 +1229,64 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
   $('ppBtn').addEventListener('click', () => $('ppFiles').click());
   // ---------- crew list check (replaces the passport copy reader, Darsharn 2026-12-23) ----------
-  const CL = { // column name patterns in the uploaded crew list
-    surname: /^(FAMILY ?NAME|SURNAME|LAST ?NAME)$/, given: /^(GIVEN ?NAMES?|FIRST ?NAMES?|OTHER ?NAMES?)$/, full: /^(FULL ?NAME|NAME|NAME OF CREW|CREW NAME|NAMES?)$/,
-    passport: /PASSPORT|NO OF IDENTITY|IDENTITY DOCUMENT NO|TRAVEL DOC/, dob: /BIRTH ?DATE|DATE OF BIRTH|^DOB$|^D O B$/,
-    expiry: /EXPIRY|EXPIRE|VALID UNTIL|DATE OF EXPIRY/, nationality: /NATIONALITY|CITIZEN/, gender: /^(GENDER|SEX)$/, ic: /\bIC\b|NRIC|MYKAD|IDENTITY CARD|KAD PENGENALAN/
-  };
+  // ---- reading an Excel crew list: one row per crew, or the IMO layout with two rows per crew
+  // (passport no. above its expiry date, seaman's book above its expiry, place above date of joining)
   const ck = v => String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+  const FIELD = [ // [field, test on the column title]; first match wins, checked in this order
+    ['full', k => /FAMILY NAME.*GIVEN|GIVEN.*FAMILY|^(FULL ?NAME|NAMES?|NAME OF (CREW|SEAFARER)|CREW NAME|SEAFARER.*NAME)$/.test(k)],
+    ['surname', k => /^(FAMILY ?NAME|SURNAME|LAST ?NAME)$/.test(k)],
+    ['given', k => /^(GIVEN ?NAMES?|FIRST ?NAMES?|OTHER ?NAMES?)$/.test(k)],
+    ['seaman', k => /SEAM[AE]N|SEAFARER.*(BOOK|ID)|SIRB|\bCDC\b|DISCHARGE BOOK|\bS ?BK\b|\bBK\b/.test(k) && !/EXPIR|DATE/.test(k)],
+    ['seamanExpiry', k => /(SEAM[AE]N|SIRB|CDC|BOOK|BK).*(EXPIR|VALID)|(EXPIR|VALID).*(SEAM[AE]N|SIRB|CDC|BOOK|BK)/.test(k)],
+    ['passport', k => /PASSPORT|NO OF IDENTITY|IDENTITY DOCUMENT NO|TRAVEL DOC/.test(k) && !/EXPIR|ISSU|DATE|PLACE/.test(k)],
+    ['expiry', k => /(PASSPORT|DOCUMENT|IDENTITY).*(EXPIR|VALID)|^(DATE OF )?EXPIRY( DATE)?$|^EXPIRE?S?$|^VALID UNTIL$/.test(k)],
+    ['dob', k => /DATE (AND PLACE )?OF BIRTH|BIRTH ?DATE|^DOB$|^D O B$/.test(k)],
+    ['joined', k => /DATE OF (JOINING|EMBARKATION)|JOINING DATE|EMBARKATION DATE|^(DATE )?JOINED$|^SIGN ?ON( DATE)?$/.test(k)],
+    ['nationality', k => /NATIONALITY|CITIZEN/.test(k)],
+    ['gender', k => /^(GENDER|SEX)$/.test(k)],
+    ['ic', k => /\bIC\b|NRIC|MYKAD|IDENTITY CARD|KAD PENGENALAN/.test(k)]
+  ];
+  const fieldOf = k => { if (!k) return null; const f = FIELD.find(([, t]) => t(k)); return f ? f[0] : null; };
   function readCrewList(wb) {
     const out = [];
     for (const n of wb.SheetNames) {
       const aoa = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' });
-      let hr = -1, col = null;
-      for (let i = 0; i < Math.min(aoa.length, 30) && hr < 0; i++) {
+      let hr = -1, top = {}, sub = {}, two = false;
+      for (let i = 0; i < Math.min(aoa.length, 40) && hr < 0; i++) {
         const c = {};
-        aoa[i].forEach((h, j) => { const k = ck(h); if (!k) return;
-          for (const f of Object.keys(CL)) {
-            if (c[f] != null) continue;
-            if (f === 'expiry' && !/PASSPORT|DOCUMENT|EXPIRY/.test(k)) continue;
-            if (f === 'expiry' && /SEAM|BOOK|SIRB|CDC|VISA/.test(k)) continue;
-            if (f === 'passport' && /EXPIR|ISSU|DATE|PLACE/.test(k)) continue;
-            if (CL[f].test(k)) { c[f] = j; break; }
-          } });
-        if (c.passport != null && (c.surname != null || c.full != null)) { hr = i; col = c; }
+        aoa[i].forEach((h, j) => { const f = fieldOf(ck(h)); if (f && c[f] == null) c[f] = j; });
+        if (c.passport != null && (c.full != null || c.surname != null)) {
+          hr = i; top = c;
+          // a second title row (e.g. "Date Of Expiry" under "Passport no.") means two rows per crew member
+          const nx = aoa[i + 1] || [];
+          nx.forEach((h, j) => { const k = ck(h); if (!k) return;
+            if (/EXPIR|VALID/.test(k)) { if (j === top.passport) sub.expiry = j; else if (j === top.seaman) sub.seamanExpiry = j; else if (sub.expiry == null && top.expiry == null) sub.expiry = j; }
+            else if (/JOIN|EMBARK|SIGN ON/.test(k)) sub.joined = j;
+            else if (/BIRTH/.test(k)) sub.dob = j; });
+          two = Object.keys(sub).length > 0;
+        }
       }
       if (hr < 0) continue;
-      for (const r of aoa.slice(hr + 1)) {
-        const g = f => (col[f] != null ? r[col[f]] : '');
+      const rows = aoa.slice(hr + (two ? 2 : 1));
+      for (let r = 0; r < rows.length; r++) {
+        const a = rows[r], b = two ? (rows[r + 1] || []) : [];
+        const g = f => (top[f] != null ? a[top[f]] : sub[f] != null ? b[sub[f]] : '');
         const pn = String(g('passport')).toUpperCase().replace(/[^A-Z0-9]/g, '');
         let surname = String(g('surname')).trim(), given = String(g('given')).trim();
-        if (col.surname == null) { const full = String(g('full')).trim().replace(/\s+/g, ' '); const p = full.includes(',') ? full.split(',') : [full, '']; surname = p[0].trim(); given = (p[1] || '').trim(); }
-        if (!pn && !surname) continue;
+        if (top.surname == null) { const full = String(g('full')).trim().replace(/\s+/g, ' '); const p = full.includes(',') ? full.split(',') : [full, '']; surname = p[0].trim(); given = (p[1] || '').trim(); }
+        if (!pn && (!surname || /\d/.test(surname))) continue; // blank or footer rows (signature, date)
+        if (two) r++; // the second row of this crew member has been used
         const d1 = FalConvert.toDate(g('dob'), 'past'), d2 = FalConvert.toDate(g('expiry'), 'future');
+        const d3 = FalConvert.toDate(g('seamanExpiry'), 'future'), d4 = FalConvert.toDate(g('joined'), 'past');
         const natRaw = ck(g('nationality'));
         const nat = window.FAL_ISO3[natRaw] || (natRaw.length === 3 && Object.values(window.FAL_ISO3).includes(natRaw) ? natRaw : '') || (/MALAYSIA/.test(natRaw) ? 'MYS' : '');
         const sx = ck(g('gender'))[0];
         const icRaw = String(g('ic')).replace(/\D/g, '');
-        out.push({ surname: surname.toUpperCase(), given: given.toUpperCase(), passportNo: pn, dob: d1.ok ? d1.v : '', expiry: d2.ok ? d2.v : '',
-          nationality: nat, sex: sx === 'M' || sx === 'F' ? sx : '', ic: icRaw.length === 12 ? icRaw : '', checks: { passport: !!pn, dob: d1.ok, expiry: d2.ok }, valid: true, sheet: n });
+        const sb = String(g('seaman')).toUpperCase().replace(/[^A-Z0-9]/g, '');
+        out.push({ surname: surname.toUpperCase(), given: given.toUpperCase().replace(/\.$/, ''), passportNo: pn, dob: d1.ok ? d1.v : '', expiry: d2.ok ? d2.v : '',
+          seaman: sb, seamanExpiry: d3.ok ? d3.v : '', joined: d4.ok ? d4.v : '',
+          nationality: nat, sex: sx === 'M' || sx === 'F' ? sx : '', ic: icRaw.length === 12 ? icRaw : '',
+          checks: { passport: !!pn, dob: d1.ok, expiry: d2.ok }, valid: true, sheet: n });
       }
       if (out.length) break;
     }
