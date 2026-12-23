@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FAL Converter</title>
-<script>if(/^https?:$/.test(location.protocol))document.write('<link rel="manifest" href="manifest.json?v=3"><link rel="icon" type="image/png" href="anchor-192.png"><link rel="apple-touch-icon" href="anchor-192.png">')</script>
+<script>if(/^https?:$/.test(location.protocol))document.write('<link rel="manifest" href="manifest.json?v=4"><link rel="icon" type="image/png" href="fal-192.png"><link rel="apple-touch-icon" href="fal-192.png">')</script>
 <meta name="theme-color" content="#217346">
 <meta name="claude:search" content="A step-by-step converter for shipping agents: upload a vessel's FAL Excel file, fix the few cells it flags, check passport copies, enter voyage details, and download an MMSW-ready FAL .xls plus the immigration Penyatuan crew list. Works like a file cleaner or wizard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,7 +216,7 @@ dialog.pop::backdrop{background:rgba(10,30,20,.4);backdrop-filter:blur(2px)}
 </head>
 <body>
 <header><div class="in">
-  <svg viewBox="0 0 64 64" aria-hidden="true" class="logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21a366"/><stop offset="1" stop-color="#0b5a30"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="15" r="4.6"/><path d="M32 19.6V50"/><path d="M23 27h18"/><path d="M13.5 36.5c1.5 8.5 9 14 18.5 14s17-5.5 18.5-14"/><path d="M9.5 39.5l4-3.6 3.8 3.8M54.5 39.5l-4-3.6-3.8 3.8"/></g></svg>
+  <svg viewBox="0 0 64 64" aria-hidden="true" class="logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21a366"/><stop offset="1" stop-color="#0b5a30"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><path d="M18 10h20l10 10v34a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" fill="#fff"/><path d="M38 10v10h10" fill="#cfe9da"/><text x="31.5" y="31" text-anchor="middle" font-family="Segoe UI,Arial" font-weight="700" font-size="11" fill="#0f6b39">FAL</text><path d="M24 43l5 5 10-10" fill="none" stroke="#107c41" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div class="grow"><h1>FAL Converter</h1><p>Vessel FAL file in, MMSW upload file and Penyatuan crew list out.</p></div>
   <button class="ghost" id="installBtn" title="Add FAL Converter to your desktop and Start menu">Install app</button>
   <button class="ghost" id="langBtn" title="English / Bahasa Melayu">BM</button>
@@ -1046,7 +1046,7 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
   const APP_VERSION = '2.2';
   const CHANGES = [
     ['2.2', '23 Dec 2026', [
-      'New anchor icon and a cleaner, more modern look.',
+      'New FAL page icon and a cleaner, more modern look.',
       'Download both files: fixed the Penyatuan file sometimes not downloading.']],
     ['2.1', '23 Dec 2026', [
       'Step 1 has two boxes: the FAL file and the crew list. Press Convert and the crew list check runs by itself.',
