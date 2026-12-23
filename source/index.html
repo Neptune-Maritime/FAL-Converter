@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FAL Converter</title>
-<script>if(/^https?:$/.test(location.protocol))document.write('<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">')</script>
+<script>if(/^https?:$/.test(location.protocol))document.write('<link rel="manifest" href="manifest.json?v=3"><link rel="icon" type="image/png" href="anchor-192.png"><link rel="apple-touch-icon" href="anchor-192.png">')</script>
 <meta name="theme-color" content="#217346">
 <meta name="claude:search" content="A step-by-step converter for shipping agents: upload a vessel's FAL Excel file, fix the few cells it flags, check passport copies, enter voyage details, and download an MMSW-ready FAL .xls plus the immigration Penyatuan crew list. Works like a file cleaner or wizard.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -218,7 +218,7 @@ dialog.pop::backdrop{background:rgba(10,30,20,.4);backdrop-filter:blur(2px)}
 <header><div class="in">
   <svg viewBox="0 0 64 64" aria-hidden="true" class="logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21a366"/><stop offset="1" stop-color="#0b5a30"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#lg)"/><g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="15" r="4.6"/><path d="M32 19.6V50"/><path d="M23 27h18"/><path d="M13.5 36.5c1.5 8.5 9 14 18.5 14s17-5.5 18.5-14"/><path d="M9.5 39.5l4-3.6 3.8 3.8M54.5 39.5l-4-3.6-3.8 3.8"/></g></svg>
   <div class="grow"><h1>FAL Converter</h1><p>Vessel FAL file in, MMSW upload file and Penyatuan crew list out.</p></div>
-  <button class="ghost hide" id="installBtn" title="Add FAL Converter to your desktop and Start menu">Install app</button>
+  <button class="ghost" id="installBtn" title="Add FAL Converter to your desktop and Start menu">Install app</button>
   <button class="ghost" id="langBtn" title="English / Bahasa Melayu">BM</button>
   <button class="ghost" id="helpBtn">Help</button>
   <button class="ver" id="verBtn" title="What's new">v<span id="verNo"></span> · What's new</button>
@@ -252,6 +252,11 @@ dialog.pop::backdrop{background:rgba(10,30,20,.4);backdrop-filter:blur(2px)}
 <li>Reading a PDF crew list needs an internet connection. Excel files work without one.</li>
 <li>Press Ctrl+F5 to make sure you have the latest version.</li>
 </ul>
+</div></dialog>
+<dialog class="pop" id="installDlg"><div class="hd"><b>Install FAL Converter</b><button data-close aria-label="Close">×</button></div><div class="bd">
+<h3>Microsoft Edge</h3><ol><li>Click the <b>…</b> menu at the top right.</li><li>Choose <b>Apps</b>, then <b>Install this site as an app</b>.</li><li>Click <b>Install</b>. Tick "Create desktop shortcut" if it asks.</li></ol>
+<h3>Google Chrome</h3><ol><li>Click the <b>⋮</b> menu at the top right.</li><li>Choose <b>Cast, save and share</b>, then <b>Install page as app</b> (on older Chrome: <b>Install FAL Converter</b>).</li><li>Click <b>Install</b>.</li></ol>
+<p class="note">If you don't see the option, it is already installed: look for FAL Converter in the Start menu. Firefox can't install sites as apps, so use Edge or Chrome.</p>
 </div></dialog>
 <dialog class="pop" id="newsDlg"><div class="hd"><b>What's new</b><button data-close aria-label="Close">×</button></div><div class="bd" id="newsBody"></div></dialog>
 
@@ -1075,9 +1080,14 @@ window.FAL_MS_HELP = "<div class=\"hd\"><b>Cara menggunakan FAL Converter</b><bu
     else if (!seen) localStorage.setItem('falSeenVersion', APP_VERSION);
   } catch (e) {}
   let installEvt = null;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('installBtn').classList.remove('hide'); });
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone() || !/^https?:$/.test(location.protocol)) $('installBtn').classList.add('hide'); // already in the app window, or the offline file
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
   window.addEventListener('appinstalled', () => $('installBtn').classList.add('hide'));
-  $('installBtn').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('installBtn').classList.add('hide'); });
+  $('installBtn').addEventListener('click', async () => {
+    if (installEvt) { installEvt.prompt(); const c = await installEvt.userChoice; installEvt = null; if (c.outcome === 'accepted') $('installBtn').classList.add('hide'); return; }
+    openDlg('installDlg'); // browser did not offer it: show how to install by hand
+  });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
   if (lang === 'ms') applyLang();
 }
