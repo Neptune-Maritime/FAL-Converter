@@ -162,7 +162,7 @@
   }
 
   const isNum = v => typeof v === 'number' || /^-?\d+(\.\d+)?$/.test(clean(v));
-  // passport / seaman book / travel document numbers: letters and digits only (Darsharn)
+  // passport / seaman book / travel document numbers: letters and digits only
   const idText = v => (typeof v === 'number' ? String(Math.round(v)) : clean(v).toUpperCase().replace(/[^A-Z0-9]/g, ''));
 
   function convert(wb, master, XLSX) {
@@ -305,7 +305,7 @@
         const qty = (j, label) => {
           if (num(j)) return true;
           const t = clean(raw[j]);
-          if (!t || EMPTYISH.test(key(t)) || !/\d/.test(t)) { // NIL, TBA, TBC, N/A or any text without a number -> 0 (Darsharn)
+          if (!t || EMPTYISH.test(key(t)) || !/\d/.test(t)) { // NIL, TBA, TBC, N/A or any text without a number -> 0
             if (t) note(spec.name, rn, j, raw[j], 0, `${label} written as 0`); o[j] = N(0); return true; }
           const m = t.replace(/(\d),(\d{3})/g, '$1$2').match(/^(\d+(\.\d+)?)\s*[A-Za-z(.\/]*/);
           if (m && m[0].length >= t.replace(/\s+/g, ' ').length - 12) { note(spec.name, rn, j, raw[j], m[1], 'Unit removed, number only'); o[j] = N(m[1]); return true; }
@@ -432,7 +432,7 @@
           const pgv = { '1': 'I', '2': 'II', '3': 'III', I: 'I', II: 'II', III: 'III' }[pg];
           if (pgv) txt(6, pgv, 'Packing group written as I/II/III');
           else {
-            // Darsharn: fill from the IMDG class. Same UN in accepted files first, then the class's usual group.
+            // fill from the IMDG class. Same UN in accepted files first, then the class's usual group.
             const unK = String(o[3] ? o[3].v : clean(raw[3])).replace(/^UN\s*/i, '');
             const cls = String(o[5] ? o[5].v : '').trim();
             const byUn = master.pg && master.pg[unK];
@@ -442,13 +442,13 @@
             else { o[6] = null; flag(spec.name, rn, 6, '', 'Packing group missing or "-", please fill in (I, II or III)', ['I', 'II', 'III']); }
           }
           txt(7, 'NIL', 'Additional Remarks written as NIL (as in accepted files)');
-          if (!num(8) && !clean(raw[8])) { o[8] = N(1); note(spec.name, rn, 8, '', 1, 'No of Pkgs empty, filled with 1'); } // Darsharn
+          if (!num(8) && !clean(raw[8])) { o[8] = N(1); note(spec.name, rn, 8, '', 1, 'No of Pkgs empty, filled with 1'); }
           else if (!num(8)) {
             o[8] = N(1);
             flag(spec.name, rn, 8, '1', `No of Pkgs must be a number (vessel wrote "${clean(raw[8])}")`);
           }
           const pt = pkgType(raw[9]);
-          if (!clean(raw[9])) { o[9] = S('CONTAINER'); note(spec.name, rn, 9, '', 'CONTAINER', 'Type of Pkgs empty, filled with CONTAINER'); } // Darsharn
+          if (!clean(raw[9])) { o[9] = S('CONTAINER'); note(spec.name, rn, 9, '', 'CONTAINER', 'Type of Pkgs empty, filled with CONTAINER'); }
           else if (pt && (key(pt) === key(raw[9]) || PKG_ABBR[key(raw[9])])) txt(9, pt, 'Package type matched to MMSW list');
           else { o[9] = S(pt || 'CONTAINER'); flag(spec.name, rn, 9, pt || 'CONTAINER', `Package type must be from MMSW list (vessel wrote "${clean(raw[9])}")`, 'pkgs'); }
           if (!num(10)) flag(spec.name, rn, 10, clean(raw[10]), 'Mass (kg) must be a number');

@@ -308,7 +308,7 @@ legend{font-weight:600;padding:0 6px;font-size:13px;color:var(--acc)}
     return `<input data-i="${i}" value="${esc(f.value)}" aria-label="Value">`;
   }
 
-  // Expired passports and seaman books, checked against today on the current FAL 5 data (Darsharn).
+  // Expired passports and seaman books, checked against today on the current FAL 5 data.
   function expiryReport() {
     const box = $('expired'); if (!box) return;
     if (!res) { box.classList.add('hide'); return; }
@@ -376,7 +376,7 @@ legend{font-weight:600;padding:0 6px;font-size:13px;color:var(--acc)}
     $('penInfo').textContent = `The ${n} crew lines are filled in from the crew list.`; $('s4').textContent = 'For Penyatuan';
   }
   const penHead = () => Object.fromEntries(PF.concat('grt').map(k => [k, /Time$/.test(k) ? (normTime($('p_' + k).value) || '') : $('p_' + k).value]));
-  // Time fields are typed (Darsharn): 0830, 830, 08:30, 8.30, 8 -> 08:30. Tidied when leaving the field.
+  // Time fields are typed: 0830, 830, 08:30, 8.30, 8 -> 08:30. Tidied when leaving the field.
   function normTime(v) {
     const t = String(v || '').trim().toUpperCase(); if (!t) return '';
     let m = t.match(/^(\d{1,2})[:.\sH]?(\d{2})?\s*(AM|PM)?$/) || t.match(/^(\d{1,2})(\d{2})\s*(AM|PM)?$/);
@@ -391,7 +391,7 @@ legend{font-weight:600;padding:0 6px;font-size:13px;color:var(--acc)}
     el.addEventListener('blur', tidy);
     el.addEventListener('keydown', e => { if (e.key === 'Enter') tidy(); });
   });
-  // Date prepared = ETA minus 6 hours (Darsharn's rule); recalculated whenever ETA changes.
+  // Date prepared = ETA minus 6 hours; recalculated whenever ETA changes.
   function autoPrepared() {
     const d = $('p_lastDate').value; if (!d) return;
     const [y, m, dd] = d.split('-').map(Number), [hh, mi] = (normTime($('p_lastTime').value) || '00:00').split(':').map(Number);
@@ -509,7 +509,7 @@ legend{font-weight:600;padding:0 6px;font-size:13px;color:var(--acc)}
     });
     return bestScore >= 0.5 ? { i: bestI, by: 'name' } : null;
   }
-  // auto = true: Darsharn's rule, the crew list wins and the change is logged as an automatic fix.
+  // auto = true: the crew list wins and the change is logged as an automatic fix.
   // auto = false (scanned PDFs read by text recognition): the value is filled in but left on step 2 to check.
   function comparePassport(m, i, file, auto = true) {
     const sh = res.sheets.find(s => /FAL 5/.test(s.name)), r = sh.rows[i], v = k => (r[k] ? String(r[k].v) : '');
@@ -541,7 +541,7 @@ legend{font-weight:600;padding:0 6px;font-size:13px;color:var(--acc)}
     return issues;
   }
   $('ppBtn').addEventListener('click', () => $('ppFiles').click());
-  // ---------- crew list check (replaces the passport copy reader, Darsharn 2026-12-23) ----------
+  // ---------- crew list check (replaces the passport copy reader) ----------
   // ---- reading an Excel crew list: one row per crew, or the IMO layout with two rows per crew
   // (passport no. above its expiry date, seaman's book above its expiry, place above date of joining)
   const ck = v => String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
@@ -729,7 +729,7 @@ legend{font-weight:600;padding:0 6px;font-size:13px;color:var(--acc)}
     a.href = URL.createObjectURL(new Blob([data], { type }));
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
-  // Darsharn: the FAL download is named "VESSEL NAME-FAL.xls" (vessel from step 4, else from the file name)
+  // the FAL download is named "VESSEL NAME-FAL.xls" (vessel from step 4, else from the file name)
   const falName = () => { const v = (($('p_vessel') && $('p_vessel').value) || '').toUpperCase().replace(/[^\w .()-]+/g, ' ').replace(/\s+/g, ' ').trim(); return (v || baseName()) + '-FAL.xls'; };
   const baseName = () => srcName.replace(/\.(xlsx?|xlsm)$/i, '').replace(/[^\w .()-]+/g, ' ').trim();
   function saveFal() {

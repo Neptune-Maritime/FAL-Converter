@@ -386,7 +386,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   }
 
   const isNum = v => typeof v === 'number' || /^-?\d+(\.\d+)?$/.test(clean(v));
-  // passport / seaman book / travel document numbers: letters and digits only (Darsharn)
+  // passport / seaman book / travel document numbers: letters and digits only
   const idText = v => (typeof v === 'number' ? String(Math.round(v)) : clean(v).toUpperCase().replace(/[^A-Z0-9]/g, ''));
 
   function convert(wb, master, XLSX) {
@@ -529,7 +529,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
         const qty = (j, label) => {
           if (num(j)) return true;
           const t = clean(raw[j]);
-          if (!t || EMPTYISH.test(key(t)) || !/\d/.test(t)) { // NIL, TBA, TBC, N/A or any text without a number -> 0 (Darsharn)
+          if (!t || EMPTYISH.test(key(t)) || !/\d/.test(t)) { // NIL, TBA, TBC, N/A or any text without a number -> 0
             if (t) note(spec.name, rn, j, raw[j], 0, `${label} written as 0`); o[j] = N(0); return true; }
           const m = t.replace(/(\d),(\d{3})/g, '$1$2').match(/^(\d+(\.\d+)?)\s*[A-Za-z(.\/]*/);
           if (m && m[0].length >= t.replace(/\s+/g, ' ').length - 12) { note(spec.name, rn, j, raw[j], m[1], 'Unit removed, number only'); o[j] = N(m[1]); return true; }
@@ -656,7 +656,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
           const pgv = { '1': 'I', '2': 'II', '3': 'III', I: 'I', II: 'II', III: 'III' }[pg];
           if (pgv) txt(6, pgv, 'Packing group written as I/II/III');
           else {
-            // Darsharn: fill from the IMDG class. Same UN in accepted files first, then the class's usual group.
+            // fill from the IMDG class. Same UN in accepted files first, then the class's usual group.
             const unK = String(o[3] ? o[3].v : clean(raw[3])).replace(/^UN\s*/i, '');
             const cls = String(o[5] ? o[5].v : '').trim();
             const byUn = master.pg && master.pg[unK];
@@ -666,13 +666,13 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
             else { o[6] = null; flag(spec.name, rn, 6, '', 'Packing group missing or "-", please fill in (I, II or III)', ['I', 'II', 'III']); }
           }
           txt(7, 'NIL', 'Additional Remarks written as NIL (as in accepted files)');
-          if (!num(8) && !clean(raw[8])) { o[8] = N(1); note(spec.name, rn, 8, '', 1, 'No of Pkgs empty, filled with 1'); } // Darsharn
+          if (!num(8) && !clean(raw[8])) { o[8] = N(1); note(spec.name, rn, 8, '', 1, 'No of Pkgs empty, filled with 1'); }
           else if (!num(8)) {
             o[8] = N(1);
             flag(spec.name, rn, 8, '1', `No of Pkgs must be a number (vessel wrote "${clean(raw[8])}")`);
           }
           const pt = pkgType(raw[9]);
-          if (!clean(raw[9])) { o[9] = S('CONTAINER'); note(spec.name, rn, 9, '', 'CONTAINER', 'Type of Pkgs empty, filled with CONTAINER'); } // Darsharn
+          if (!clean(raw[9])) { o[9] = S('CONTAINER'); note(spec.name, rn, 9, '', 'CONTAINER', 'Type of Pkgs empty, filled with CONTAINER'); }
           else if (pt && (key(pt) === key(raw[9]) || PKG_ABBR[key(raw[9])])) txt(9, pt, 'Package type matched to MMSW list');
           else { o[9] = S(pt || 'CONTAINER'); flag(spec.name, rn, 9, pt || 'CONTAINER', `Package type must be from MMSW list (vessel wrote "${clean(raw[9])}")`, 'pkgs'); }
           if (!num(10)) flag(spec.name, rn, 10, clean(raw[10]), 'Mass (kg) must be a number');
@@ -995,7 +995,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return `<input data-i="${i}" value="${esc(f.value)}" aria-label="Value">`;
   }
 
-  // Expired passports and seaman books, checked against today on the current FAL 5 data (Darsharn).
+  // Expired passports and seaman books, checked against today on the current FAL 5 data.
   function expiryReport() {
     const box = $('expired'); if (!box) return;
     if (!res) { box.classList.add('hide'); return; }
@@ -1063,7 +1063,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     $('penInfo').textContent = `The ${n} crew lines are filled in from the crew list.`; $('s4').textContent = 'For Penyatuan';
   }
   const penHead = () => Object.fromEntries(PF.concat('grt').map(k => [k, /Time$/.test(k) ? (normTime($('p_' + k).value) || '') : $('p_' + k).value]));
-  // Time fields are typed (Darsharn): 0830, 830, 08:30, 8.30, 8 -> 08:30. Tidied when leaving the field.
+  // Time fields are typed: 0830, 830, 08:30, 8.30, 8 -> 08:30. Tidied when leaving the field.
   function normTime(v) {
     const t = String(v || '').trim().toUpperCase(); if (!t) return '';
     let m = t.match(/^(\d{1,2})[:.\sH]?(\d{2})?\s*(AM|PM)?$/) || t.match(/^(\d{1,2})(\d{2})\s*(AM|PM)?$/);
@@ -1078,7 +1078,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     el.addEventListener('blur', tidy);
     el.addEventListener('keydown', e => { if (e.key === 'Enter') tidy(); });
   });
-  // Date prepared = ETA minus 6 hours (Darsharn's rule); recalculated whenever ETA changes.
+  // Date prepared = ETA minus 6 hours; recalculated whenever ETA changes.
   function autoPrepared() {
     const d = $('p_lastDate').value; if (!d) return;
     const [y, m, dd] = d.split('-').map(Number), [hh, mi] = (normTime($('p_lastTime').value) || '00:00').split(':').map(Number);
@@ -1196,7 +1196,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     });
     return bestScore >= 0.5 ? { i: bestI, by: 'name' } : null;
   }
-  // auto = true: Darsharn's rule, the crew list wins and the change is logged as an automatic fix.
+  // auto = true: the crew list wins and the change is logged as an automatic fix.
   // auto = false (scanned PDFs read by text recognition): the value is filled in but left on step 2 to check.
   function comparePassport(m, i, file, auto = true) {
     const sh = res.sheets.find(s => /FAL 5/.test(s.name)), r = sh.rows[i], v = k => (r[k] ? String(r[k].v) : '');
@@ -1228,7 +1228,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     return issues;
   }
   $('ppBtn').addEventListener('click', () => $('ppFiles').click());
-  // ---------- crew list check (replaces the passport copy reader, Darsharn 2026-12-23) ----------
+  // ---------- crew list check (replaces the passport copy reader) ----------
   // ---- reading an Excel crew list: one row per crew, or the IMO layout with two rows per crew
   // (passport no. above its expiry date, seaman's book above its expiry, place above date of joining)
   const ck = v => String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
@@ -1416,7 +1416,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     a.href = URL.createObjectURL(new Blob([data], { type }));
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
-  // Darsharn: the FAL download is named "VESSEL NAME-FAL.xls" (vessel from step 4, else from the file name)
+  // the FAL download is named "VESSEL NAME-FAL.xls" (vessel from step 4, else from the file name)
   const falName = () => { const v = (($('p_vessel') && $('p_vessel').value) || '').toUpperCase().replace(/[^\w .()-]+/g, ' ').replace(/\s+/g, ' ').trim(); return (v || baseName()) + '-FAL.xls'; };
   const baseName = () => srcName.replace(/\.(xlsx?|xlsm)$/i, '').replace(/[^\w .()-]+/g, ' ').trim();
   function saveFal() {
