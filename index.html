@@ -949,7 +949,7 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
   go(1);
   function renderDl() {
     const nOpen = res.flags.filter(f => !String(f.value).trim()).length;
-    $('nFal').textContent = baseName() + ' - MMSW.xls';
+    $('nFal').textContent = falName();
     $('stFal').textContent = nOpen ? `${nOpen} cells are still empty. Go back to step 2 to fill them, or MMSW may reject it.` : 'Ready. All flagged cells have a value.';
     const h = penHead(), miss = PF.filter(k => !String(h[k]).trim()).length;
     $('nPen').textContent = penName(h);
@@ -1392,9 +1392,11 @@ var XLSX={};function make_xlsx_lib(a){a.version="0.18.5",a.style_version="1.2.0"
     a.href = URL.createObjectURL(new Blob([data], { type }));
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
+  // Darsharn: the FAL download is named "VESSEL NAME-FAL.xls" (vessel from step 4, else from the file name)
+  const falName = () => { const v = (($('p_vessel') && $('p_vessel').value) || '').toUpperCase().replace(/[^\w .()-]+/g, ' ').replace(/\s+/g, ' ').trim(); return (v || baseName()) + '-FAL.xls'; };
   const baseName = () => srcName.replace(/\.(xlsx?|xlsm)$/i, '').replace(/[^\w .()-]+/g, ' ').trim();
   function saveFal() {
-    const name = baseName() + ' - MMSW.xls';
+    const name = falName();
     save(FalConvert.build(res, XLSX), name, 'application/vnd.ms-excel');
     return name;
   }
