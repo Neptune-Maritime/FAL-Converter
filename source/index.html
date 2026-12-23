@@ -724,37 +724,55 @@ legend{font-weight:600;padding:0 6px;font-size:13px;color:var(--acc)}
     render();
   });
 
-  function save(data, name, type) {
+  // Save As: Chrome and Edge ask where to save (and remember the last folder); other browsers fall back to Downloads
+  const canPick = typeof window.showSaveFilePicker === 'function';
+  function dlFallback(data, name, type) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([data], { type }));
     a.download = name; document.body.appendChild(a); a.click(); a.remove();
   }
+  async function writeTo(h, data) { const w = await h.createWritable(); await w.write(data); await w.close(); }
+  async function save(data, name, type) { // returns where it went, or null if cancelled
+    if (!canPick) { dlFallback(data, name, type); return 'your Downloads folder'; }
+    const ext = name.slice(name.lastIndexOf('.'));
+    try {
+      const h = await window.showSaveFilePicker({ id: 'falsave', suggestedName: name, startIn: 'documents',
+        types: [{ description: ext === '.xls' ? 'Excel 97-2003 file' : 'Excel file', accept: { [type]: [ext] } }] });
+      await writeTo(h, data); return h.name === name ? 'the folder you chose' : `the folder you chose as "${h.name}"`;
+    } catch (e) { if (e && e.name === 'AbortError') return null; dlFallback(data, name, type); return 'your Downloads folder'; }
+  }
+  async function saveTwo(files) { // one folder for both files
+    if (typeof window.showDirectoryPicker !== 'function') { files.forEach(f => dlFallback(...f)); return 'your Downloads folder'; }
+    try {
+      const d = await window.showDirectoryPicker({ id: 'falsave', mode: 'readwrite', startIn: 'documents' });
+      for (const [data, name] of files) await writeTo(await d.getFileHandle(name, { create: true }), data);
+      return `the folder "${d.name}"`;
+    } catch (e) { if (e && e.name === 'AbortError') return null; files.forEach(f => dlFallback(...f)); return 'your Downloads folder'; }
+  }
   // the FAL download is named "VESSEL NAME-FAL.xls" (vessel from step 4, else from the file name)
   const falName = () => { const v = (($('p_vessel') && $('p_vessel').value) || '').toUpperCase().replace(/[^\w .()-]+/g, ' ').replace(/\s+/g, ' ').trim(); return (v || baseName()) + '-FAL.xls'; };
   const baseName = () => srcName.replace(/\.(xlsx?|xlsm)$/i, '').replace(/[^\w .()-]+/g, ' ').trim();
-  function saveFal() {
-    const name = falName();
-    save(FalConvert.build(res, XLSX), name, 'application/vnd.ms-excel');
-    return name;
-  }
-  function savePen() {
+  const XLS = 'application/vnd.ms-excel', XLSXT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const falFile = () => [FalConvert.build(res, XLSX), falName(), XLS];
+  function penFile() {
     const h = penHead(), miss = PF.filter(k => !String(h[k]).trim());
-    const d0 = (h.lastDate || h.arrDate).split('-');
     if (miss.length) return { err: 'Fill in all Penyatuan details first (' + miss.length + ' empty).' };
     const p = FalConvert.penyatuanRows(res, h, window.FAL_ISO3);
     const name = penName(h);
-    save(FalConvert.buildPenyatuan(res, h, window.FAL_ISO3, XLSX), name, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    return { name, problems: p.problems };
+    return { file: [FalConvert.buildPenyatuan(res, h, window.FAL_ISO3, XLSX), name, XLSXT], name, problems: p.problems };
   }
   const openNote = () => { const n = res.flags.filter(f => !String(f.value).trim()).length; return n ? `${n} FAL cells are still empty, so MMSW may reject the file until they are filled. ` : ''; };
-  $('dl').addEventListener('click', () => { if (!res) return; const n = saveFal(); $('dlmsg').textContent = openNote() + `Saved "${n}" to your Downloads folder.`; });
-  $('dlPen').addEventListener('click', () => { if (!res) return; const p = savePen(); if (p.err) { $('dlmsg').textContent = p.err + ' Opening step 4.'; setTimeout(() => go(4), 900); return; } $('dlmsg').textContent = `Saved "${p.name}" to your Downloads folder.` + (p.problems.length ? ' Check: ' + p.problems.join('; ') : ''); });
-  $('dlBoth').addEventListener('click', () => {
+  const penErr = e => { $('dlmsg').textContent = e + ' Opening step 4.'; setTimeout(() => go(4), 900); };
+  const chk = p => (p.problems.length ? ' Check: ' + p.problems.join('; ') : '');
+  $('dl').addEventListener('click', async () => { if (!res) return; const f = falFile(); const w = await save(...f);
+    $('dlmsg').textContent = w ? openNote() + `Saved "${f[1]}" to ${w}.` : 'Not saved.'; });
+  $('dlPen').addEventListener('click', async () => { if (!res) return; const p = penFile(); if (p.err) return penErr(p.err);
+    const w = await save(...p.file); $('dlmsg').textContent = w ? `Saved "${p.name}" to ${w}.` + chk(p) : 'Not saved.'; });
+  $('dlBoth').addEventListener('click', async () => {
     if (!res) return;
-    const p = savePen();
-    if (p.err) { $('dlmsg').textContent = p.err + ' Opening step 4.'; setTimeout(() => go(4), 900); return; }
-    const n = saveFal();
-    $('dlmsg').textContent = openNote() + `Saved "${n}" and "${p.name}" to your Downloads folder.` + (p.problems.length ? ' Check: ' + p.problems.join('; ') : '') + ' If your browser asks to allow multiple downloads, choose Allow.';
+    const p = penFile(); if (p.err) return penErr(p.err);
+    const f = falFile(); const w = await saveTwo([f, p.file]);
+    $('dlmsg').textContent = w ? openNote() + `Saved "${f[1]}" and "${p.name}" to ${w}.` + chk(p) + (w.includes('Downloads') ? ' If your browser asks to allow multiple downloads, choose Allow.' : '') : 'Not saved.';
   });
 }
 </script>
