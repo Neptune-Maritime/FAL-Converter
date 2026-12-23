@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAL Converter</title>
+<meta name="claude:search" content="A step-by-step converter for shipping agents: upload a vessel's FAL Excel file, fix the few cells it flags, check passport copies, enter voyage details, and download an MMSW-ready FAL .xls plus the immigration Penyatuan crew list. Works like a file cleaner or wizard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Clean Excel desktop look: green title bar, ribbon-style step tabs, grey canvas, white sheet, grid tables. Always light. */
+:root{color-scheme:light;--bg:#f3f2f1;--card:#fff;--ink:#201f1e;--mute:#605e5c;--line:#d2d0ce;--grid:#e1dfdd;--navy:#217346;--acc:#107c41;--accd:#0c5e31;--sea:#107c41;--ok:#107c41;--warn:#fff4ce;--warnb:#c19c00;--soft:#f3f9f5;--sel:#e9f5ee}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+header{background:var(--navy);color:#fff;flex:none}
+header .in{padding:0 14px;height:44px;display:flex;align-items:center;gap:10px}
+header svg{width:24px;height:24px}
+header h1{font-size:14px;line-height:1;margin:0;font-weight:600;letter-spacing:.1px}
+header p{margin:0;color:#d4eadc;font-size:12.5px}
+header .grow{flex:1;display:flex;gap:14px;align-items:baseline}
+header #again{min-height:28px;padding:0 12px;font-size:13px;font-weight:500;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)!important}
+header #again:hover{background:rgba(255,255,255,.12)}
+.app{flex:1;width:100%;display:flex;flex-direction:column}
+nav.steps{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:2px;padding:0 10px;overflow-x:auto;flex:none}
+nav.steps button{display:flex;gap:8px;align-items:center;background:transparent;color:var(--ink);border:0;border-radius:0;padding:8px 14px 6px;min-height:52px;font:inherit;font-weight:400;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav.steps button:hover:not(:disabled){background:#f3f2f1}
+nav.steps button[aria-current=step]{border-bottom-color:var(--acc);color:var(--acc)}
+nav.steps button[aria-current=step] b{font-weight:600}
+nav.steps button:disabled{opacity:.45;cursor:default}
+nav.steps .n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:12px;border:1px solid var(--line);color:var(--mute);background:#fff}
+nav.steps [aria-current=step] .n{background:var(--acc);border-color:var(--acc);color:#fff}
+nav.steps .done .n{background:var(--sel);border-color:var(--acc);color:var(--acc)}
+nav.steps b{display:block;font-weight:400;font-size:14px;line-height:1.2}
+nav.steps small{display:block;color:var(--mute);font-size:12px;line-height:1.2}
+main{flex:1;width:100%;max-width:1180px;margin:0 auto;padding:18px 18px 28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:2px;padding:22px 24px;box-shadow:0 1.6px 3.6px rgba(0,0,0,.07)}
+.panel h2{font-size:20px;line-height:1.2;margin:0 0 4px;font-weight:600}
+.panel>.sub{color:var(--mute);margin:0 0 18px;max-width:75ch}
+h3{font-size:14px;margin:0;font-weight:600}
+p{margin:0 0 10px;max-width:75ch}
+.note{color:var(--mute);font-size:13px}
+#drop{border:1px dashed #a19f9d;background:#faf9f8;border-radius:2px;min-height:260px;display:grid;place-items:center;text-align:center;padding:28px;cursor:pointer;transition:border-color .15s,background .15s}
+#drop.over,#drop:hover{border-color:var(--acc);background:var(--soft)}
+#drop .ic{width:52px;height:52px;margin:0 auto 10px;border-radius:4px;background:var(--acc);display:grid;place-items:center}
+#drop b{display:block;font-size:17px;font-weight:600;margin-bottom:2px}
+#drop span{color:var(--mute)}
+button,.btn{font:inherit;font-weight:600;border:1px solid transparent;border-radius:2px;padding:0 16px;min-height:34px;cursor:pointer;background:var(--acc);color:#fff}
+button:hover:not(:disabled){background:var(--accd)}
+button.acc{background:var(--acc);color:#fff}
+button.ghost{background:#fff;color:var(--ink);border-color:#8a8886;font-weight:500}
+button.ghost:hover:not(:disabled){background:#f3f2f1}
+button.big{min-height:40px;font-size:14px;padding:0 22px}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,#drop:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input,select{font:inherit;font-size:14px;min-height:32px;padding:0 8px;border:1px solid #8a8886;border-radius:2px;background:#fff;color:var(--ink);width:100%}
+input:hover,select:hover{border-color:var(--ink)}
+input.tm.bad{border-color:#a4262c;background:#fde7e9}
+input:focus,select:focus{border-color:var(--acc);outline:1px solid var(--acc)}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:14px;border-top:1px solid var(--grid)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;margin:0 0 18px;border:1px solid var(--grid)}
+.stat{background:#fff;padding:10px 14px;border-left:1px solid var(--grid)}
+.stat:first-child{border-left:0}
+.stat b{display:block;font-size:24px;line-height:1.15;font-weight:600}
+.stat small{color:var(--mute);font-size:12px}
+.stat.need b{color:#c55a11}
+.stat.good b{color:var(--ok)}
+.group{border:1px solid var(--grid);border-radius:2px;margin-bottom:12px;background:#fff}
+.ghead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:#faf9f8;border-bottom:1px solid var(--grid)}
+.ghead small{display:block;color:var(--mute);font-weight:400;font-size:12.5px}
+.bulk{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.bulk input,.bulk select{width:190px}
+.rows{display:grid;gap:0}
+.group>.rows,.group>details{padding:0}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:center;padding:6px 12px;background:var(--warn);border-bottom:1px solid var(--grid)}
+.row:last-child{border-bottom:0}
+.row.done{background:#fff}
+.row .who{font-size:14px}
+.row .who small{display:block;color:var(--mute);font-size:12px}
+.allgood{display:flex;gap:10px;align-items:center;background:var(--sel);border:1px solid #c6e6d2;border-radius:2px;padding:12px 14px;color:var(--ok);font-weight:600}
+details{margin-top:10px}
+.group details{margin:0;padding:0 12px 8px}
+details summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center;color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:13px;font-family:Calibri,"Segoe UI",sans-serif}
+th,td{text-align:start;padding:3px 8px;border:1px solid var(--grid);vertical-align:top;white-space:nowrap}
+th{font-weight:400;color:#444;background:#f3f2f1;position:sticky;top:0;border-color:#d2d0ce;font-family:"Segoe UI",sans-serif;font-size:12.5px}
+td.f{background:var(--warn);box-shadow:inset 0 0 0 1px var(--warnb)}
+.scroll{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:0}
+.tabs{display:flex;gap:0;flex-wrap:wrap;margin:0;border:1px solid var(--line);border-bottom:0;background:#f3f2f1;width:max-content;max-width:100%}
+.tabs button{min-height:30px;padding:0 14px;border-radius:0;font-weight:400;font-size:13px;background:transparent;color:var(--ink);border:0;border-right:1px solid var(--line);border-bottom:3px solid transparent}
+.tabs button:hover:not(:disabled){background:#e1dfdd}
+.tabs button[aria-selected=true]{background:#fff;color:var(--acc);font-weight:600;border-bottom-color:var(--acc)}
+.tabs button[aria-selected=false]{background:transparent;color:var(--ink)}
+#ppStatus.bad{display:inline-block;background:#fde7e9;color:#a4262c;font-weight:600;padding:4px 10px;border:1px solid #e8a0a6;border-radius:2px}
+tr.miss td{background:#fde7e9;color:#a4262c;font-weight:600}tr.diff td{background:#fff4ce}
+.msg.alert{background:#fde7e9;border-color:#e8a0a6;color:#a4262c}.msg.alert b{color:#a4262c}.msg.alert ul{margin:6px 0 0;padding-left:20px}
+.msg{padding:10px 14px;border-radius:2px;background:var(--warn);border:1px solid #f0d78c;margin:0 0 12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.form label{display:grid;gap:3px;font-size:13px;color:var(--ink);font-weight:600}
+.form input,.form select{color:var(--ink);font-weight:400}
+fieldset{border:1px solid var(--grid);border-radius:2px;padding:12px 14px 14px;margin:0 0 14px}
+legend{font-weight:600;padding:0 6px;font-size:13px;color:var(--acc)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}
+.file{border:1px solid var(--grid);border-left:4px solid var(--acc);border-radius:2px;padding:14px 16px;display:grid;gap:8px;align-content:start;background:#fff}
+.file .tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:2px;background:var(--sel);color:var(--acc);width:max-content}
+.file b{font-size:15px;overflow-wrap:anywhere}
+.file .st{font-size:13px;color:var(--mute)}
+.statusbar{flex:none;height:26px;display:flex;align-items:center;gap:16px;padding:0 14px;background:#f3f2f1;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.statusbar .grow{flex:1}
+.hide{display:none!important}
+@media(max-width:700px){.row{grid-template-columns:1fr}.bulk input,.bulk select{width:100%}header p{display:none}.panel{padding:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="3" fill="#fff"/><path d="M5 6h14v12H5z" fill="none" stroke="#107c41" stroke-width="1.6"/><path d="M5 10h14M5 14h14M10 6v12" stroke="#107c41" stroke-width="1.2"/><path d="M14 15.5l2 2 3.5-4" stroke="#107c41" stroke-width="1.8" fill="none"/></svg>
+  <div class="grow"><h1>FAL Converter</h1><p>Vessel FAL file in, MMSW upload file and Penyatuan crew list out.</p></div>
+  <button class="ghost hide" id="again">New file</button>
+</div></header>
+
+<div class="app">
+  <nav class="steps" id="steps" aria-label="Steps">
+    <button data-step="1"><span class="n">1</span><span><b>Upload FAL file</b><small id="s1">From the vessel</small></span></button>
+    <button data-step="2" disabled><span class="n">2</span><span><b>Fix flagged cells</b><small id="s2">Review</small></span></button>
+    <button data-step="3" disabled><span class="n">3</span><span><b>Crew list check</b><small id="s3">Optional</small></span></button>
+    <button data-step="4" disabled><span class="n">4</span><span><b>Voyage details</b><small id="s4">For Penyatuan</small></span></button>
+    <button data-step="5" disabled><span class="n">5</span><span><b>Download</b><small id="s5">2 files</small></span></button>
+  </nav>
+
+  <main>
+    <div id="preview" class="msg hide"><b>You are viewing a preview.</b> Downloads and the passport reader don't work here. Download this file to your PC, then double-click it so it opens in Edge or Chrome.</div>
+    <div id="err" class="msg hide"></div>
+    <div id="expired" class="msg alert hide" role="alert"></div>
+
+    <section class="panel" data-panel="1">
+      <h2>Upload the vessel's FAL file</h2>
+      <p class="sub">The .xls or .xlsx the vessel sent. It is checked and rewritten on this computer; nothing is uploaded anywhere.</p>
+      <label id="drop" tabindex="0">
+        <div><div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></div>
+        <b>Drop the file here</b><span>or click to choose it</span></div>
+        <input id="file" type="file" accept=".xls,.xlsx,.xlsm" class="hide">
+      </label>
+      <p id="loading" class="note" style="margin-top:10px">Loading reference lists…</p>
+    </section>
+
+    <section class="panel hide" data-panel="2">
+      <h2>Fix flagged cells</h2>
+      <p class="sub" id="fname"></p>
+      <div class="stats" id="stats"></div>
+      <div id="needSec">
+        <p class="note">Suggested values are filled in where there is one. Change any that are wrong. “Set all” fills a whole column at once.</p>
+        <div id="need"></div>
+      </div>
+      <div id="allGood" class="allgood hide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Nothing needs your input. Everything was fixed automatically.</div>
+      <details>
+        <summary>Preview the converted sheets</summary>
+        <div class="tabs" id="tabs" role="tablist" style="margin-top:10px"></div>
+        <div class="scroll"><table id="grid"></table></div>
+        <p class="note" style="margin-top:6px">Highlighted cells still need checking. <span id="fsub"></span></p>
+      </details>
+      <details>
+        <summary id="fixSum">See what was fixed automatically</summary>
+        <div class="scroll" style="margin-top:10px"><table class="stack" id="fixes"></table></div>
+      </details>
+      <div class="foot"><button class="ghost" data-go="1">Back</button><button class="acc big" data-go="3">Next: crew list check</button></div>
+    </section>
+
+    <section class="panel hide" data-panel="3" id="ppSec">
+      <h2>Check against a crew list</h2>
+      <p class="sub">Optional. Upload the crew list as an Excel or PDF file (from the vessel, the manning agent or your own records). Scanned PDFs are read with text recognition, which is slower. Each crew member is matched to the FAL by passport number or name. Different passport numbers, dates of birth, expiry dates, nationalities or genders are updated in the FAL from the crew list, and Malaysian IC numbers go into the Penyatuan file. Crew who are not found are shown in red.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button class="big" id="ppBtn">Choose crew list (Excel or PDF)</button>
+        <input id="ppFiles" type="file" accept=".xls,.xlsx,.xlsm,.csv,.pdf" class="hide">
+        <span class="note" id="ppStatus"></span>
+      </div>
+      <div class="scroll" style="margin-top:16px;max-height:360px"><table class="stack" id="ppTable"></table></div>
+      <div class="foot"><button class="ghost" data-go="2">Back</button><button class="acc big" data-go="4" id="ppNext">Skip</button></div>
+    </section>
+
+    <section class="panel hide" data-panel="4" id="penSec">
+      <h2>Voyage details</h2>
+      <p class="sub">These go in the first line of the Penyatuan file. They aren't in the vessel's FAL file. <span id="penInfo"></span></p>
+      <fieldset><legend>Vessel</legend><div class="form">
+        <label>Vessel name<input id="p_vessel"></label>
+        <label>Flag<input id="p_flag" list="flags" placeholder="e.g. PANAMA"></label>
+        <label>Agent<input id="p_agent"></label>
+        <label>Gross tonnage (optional)<input id="p_grt" inputmode="numeric" placeholder="0"></label>
+      </div></fieldset>
+      <fieldset><legend>Arriving from</legend><div class="form">
+        <label>Last port<input id="p_lastPort" placeholder="e.g. FUJAIRAH"></label>
+        <label>ETA date<input id="p_lastDate" type="date"></label>
+        <label>ETA time<input id="p_lastTime" type="text" inputmode="numeric" class="tm" placeholder="e.g. 0830" maxlength="8" autocomplete="off"></label>
+      </div></fieldset>
+      <fieldset><legend>Departing to</legend><div class="form">
+        <label>Next port<input id="p_nextPort" placeholder="e.g. SINGAPORE"></label>
+        <label>ETD date<input id="p_nextDate" type="date"></label>
+        <label>ETD time<input id="p_nextTime" type="text" inputmode="numeric" class="tm" placeholder="e.g. 0830" maxlength="8" autocomplete="off"></label>
+      </div></fieldset>
+      <fieldset><legend>Prepared (filled automatically: 6 hours before ETA)</legend><div class="form">
+        <label>Date<input id="p_arrDate" type="date"></label>
+        <label>Time<input id="p_arrTime" type="text" inputmode="numeric" class="tm" placeholder="e.g. 0830" maxlength="8" autocomplete="off"></label>
+      </div></fieldset>
+      <datalist id="flags"></datalist>
+      <div class="foot"><button class="ghost" data-go="3">Back</button><button class="acc big" data-go="5">Next: download</button></div>
+    </section>
+
+    <section class="panel hide" data-panel="5">
+      <h2>Download</h2>
+      <p class="sub">Upload the FAL file to MMSW and send the Penyatuan file to Immigration.</p>
+      <div class="dl">
+        <div class="file"><span class="tag">MMSW upload</span><b id="nFal">FAL .xls</b><span class="st" id="stFal"></span><button id="dl">Download FAL file</button></div>
+        <div class="file"><span class="tag">Immigration</span><b id="nPen">Penyatuan .xlsx</b><span class="st" id="stPen"></span><button id="dlPen">Download Penyatuan file</button></div>
+      </div>
+      <button class="acc big" id="dlBoth">Download both files</button>
+      <p class="note" id="dlmsg" style="margin-top:12px"></p>
+      <div class="foot"><button class="ghost" data-go="4">Back</button><button class="ghost" data-go="1" id="again2">Convert another file</button></div>
+    </section>
+  </main>
+</div>
+
+<div class="statusbar"><span id="sbar">Ready</span><span class="grow"></span><span>Works offline · files stay on this computer</span></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="convert.js"></script>
+<script src="mrz.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let master = null, res = null, srcName = '', tab = 0;
+
+  Promise.all([fetch('master.json').then(r => r.json()), fetch('ports.json').then(r => r.json())])
+    .then(([m, p]) => { m.ports = p; master = m; $('loading').classList.add('hide'); })
+    .catch(() => { $('loading').textContent = 'Could not load the reference lists. Reload the page.'; });
+
+  const drop = $('drop');
+  ['dragenter', 'dragover'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', ev => { const f = ev.dataTransfer.files[0]; if (f) load(f); });
+  drop.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $('file').click(); } });
+  $('file').addEventListener('change', ev => { const f = ev.target.files[0]; if (f) load(f); ev.target.value = ''; });
+  // ---------- steps ----------
+  let step = 1;
+  function go(n) {
+    if (n > 1 && !res) return;
+    step = n;
+    { const sb = document.getElementById('sbar'); if (sb) sb.textContent = res ? `Step ${n} of 5 · ${srcName}` : 'Ready'; }
+    document.querySelectorAll('[data-panel]').forEach(p => p.classList.toggle('hide', +p.dataset.panel !== n));
+    document.querySelectorAll('#steps [data-step]').forEach(b => {
+      const k = +b.dataset.step;
+      b.disabled = k > 1 && !res;
+      b.toggleAttribute('aria-current', k === n); if (k === n) b.setAttribute('aria-current', 'step');
+      b.classList.toggle('done', !!res && k < n);
+    });
+    if (n === 5) renderDl();
+    window.scrollTo({ top: 0 });
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-go],[data-step]'); if (!b || b.disabled) return; go(+(b.dataset.go || b.dataset.step)); });
+  $('again').addEventListener('click', () => { res = null; $('again').classList.add('hide'); ['s1', 's2'].forEach((id, i) => $(id).textContent = ['From the vessel', 'Review'][i]); expiryReport(); go(1); });
+  $('again2').addEventListener('click', () => $('again').click());
+  go(1);
+  function renderDl() {
+    const nOpen = res.flags.filter(f => !String(f.value).trim()).length;
+    $('nFal').textContent = baseName() + ' - MMSW.xls';
+    $('stFal').textContent = nOpen ? `${nOpen} cells are still empty. Go back to step 2 to fill them, or MMSW may reject it.` : 'Ready. All flagged cells have a value.';
+    const h = penHead(), miss = PF.filter(k => !String(h[k]).trim()).length;
+    $('nPen').textContent = penName(h);
+    $('stPen').textContent = miss ? `${miss} voyage details missing. Go back to step 4.` : `Ready. ${res.sheets.find(s => /FAL 5/.test(s.name)).rows.length} crew lines.`;
+  }
+  const penName = h => { const d0 = (h.lastDate || h.arrDate || '').split('-'); return `FORMAT PENYATUAN (${(h.vessel || 'VESSEL').toUpperCase().replace(/[^\w .-]+/g, ' ').trim()})${d0.length === 3 ? ` - ${d0[2]}${d0[1]}${d0[0].slice(2)}` : ''}.xlsx`; };
+
+  if (location.protocol !== 'file:' && /claudeusercontent|claude\.ai/.test(location.hostname + document.referrer)) $('preview').classList.remove('hide');
+  function showErr(t) { const e = $('err'); e.textContent = t; e.classList.toggle('hide', !t); }
+
+  async function load(file) {
+    showErr('');
+    if (!master) { showErr('Reference lists are still loading. Try again in a moment.'); return; }
+    try {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: 'array', cellDates: false });
+      if (!wb.SheetNames.some(n => /FAL\s*[3-7]/i.test(n))) { showErr('This file has no FAL 3 to FAL 7 sheets, so it does not look like a FAL file.'); return; }
+      let learned = {}; try { learned = JSON.parse(localStorage.getItem('falEms') || '{}'); } catch {}
+      master.ems = Object.assign({}, window.FAL_EMS || {}, learned);
+      master.pg = window.FAL_PG || {};
+      res = FalConvert.convert(wb, master, XLSX);
+      srcName = file.name;
+      tab = Math.max(0, res.sheets.findIndex(s => res.flags.some(f => f.sheet === s.name)));
+      render(); renderPen(); $('ppTable').innerHTML = ''; $('ppStatus').textContent = ''; $('ppNext').textContent = 'Skip';
+      $('s1').textContent = srcName; $('again').classList.remove('hide');
+      go(2);
+    } catch (e) { showErr('Could not read this file: ' + e.message); }
+  }
+
+  const short = n => n.replace(/ - .*/, '');
+  function who(f) {
+    const s = res.sheets.find(x => x.name === f.sheet), r = s.rows[f.row] || [];
+    const v = i => (r[i] ? r[i].v : '');
+    let t = '';
+    if (/FAL [456]/.test(f.sheet)) t = `${v(0)} ${v(1)}`.trim();
+    else if (/FAL 7/.test(f.sheet)) t = `UN ${v(3)} · ${v(2) || v(1)}`;
+    else t = v(0);
+    return `<b>${esc(t || 'Row ' + (f.row + 1))}</b><small>${esc(short(f.sheet))}, row ${f.row + 2} · ${esc(s.header[f.col].trim())}</small>`;
+  }
+  function control(f, i) {
+    const opts = Array.isArray(f.options) ? f.options : f.options ? master[f.options] : null;
+    if (opts) return `<select data-i="${i}" aria-label="Value"><option value="">Choose…</option>${opts.map(o => `<option${o === f.value ? ' selected' : ''}>${esc(o)}</option>`).join('')}${f.value && !opts.includes(f.value) ? `<option selected>${esc(f.value)}</option>` : ''}</select>`;
+    return `<input data-i="${i}" value="${esc(f.value)}" aria-label="Value">`;
+  }
+
+  // Expired passports and seaman books, checked against today on the current FAL 5 data (Darsharn).
+  function expiryReport() {
+    const box = $('expired'); if (!box) return;
+    if (!res) { box.classList.add('hide'); return; }
+    const sh = res.sheets.find(x => /FAL 5/.test(x.name)); const t = new Date(); t.setHours(0, 0, 0, 0);
+    const out = [];
+    sh.rows.forEach(r => {
+      const who = `${r[0] ? r[0].v : ''} ${r[1] ? r[1].v : ''}`.trim();
+      [[11, 'Passport', 10], [13, 'Seaman book', 12]].forEach(([c, label, nc]) => {
+        const m = r[c] && String(r[c].v).match(/^(\d\d)\/(\d\d)\/(\d{4})$/); if (!m) return;
+        if (new Date(+m[3], +m[2] - 1, +m[1]) < t) out.push(`${esc(who)}: ${label} ${esc(r[nc] ? r[nc].v : '')} expired on ${esc(r[c].v)}`);
+      });
+    });
+    box.classList.toggle('hide', !out.length);
+    box.innerHTML = out.length ? `<b>${out.length} expired ${out.length === 1 ? 'document' : 'documents'}.</b> Update the expiry date and number on step 2, or upload a newer crew list on step 3.<ul>${out.map(x => `<li>${x}</li>`).join('')}</ul>` : '';
+  }
+  function render() {
+    setTimeout(expiryReport, 0);
+    const nFix = res.fixes.length, nNeed = res.flags.length, nOpen = res.flags.filter(f => !String(f.value).trim()).length;
+    $('fname').textContent = srcName;
+    $('fsub').textContent = res.sheets.map(s => `${short(s.name)}: ${s.rows.length}`).join(' · ');
+    $('stats').innerHTML = [
+      [nFix, 'fixed automatically'],
+      [nNeed, 'cells to check', 'need'],
+      [nOpen, 'still empty', nOpen ? 'need' : 'good'],
+      [res.sheets.reduce((a, s) => a + s.rows.length, 0), 'rows in output']
+    ].map(([n, l, c]) => `<div class="stat ${c || ''}"><b>${n}</b><small>${l}</small></div>`).join('');
+
+    // group flags by sheet + column + message type
+    const groups = new Map();
+    res.flags.forEach((f, i) => {
+      const k = f.sheet + '|' + f.col + '|' + f.msg.replace(/\(vessel wrote.*\)|\d\d\/\d\d\/\d{4}/g, '');
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(i);
+    });
+    $('needSec').classList.toggle('hide', !nNeed); $('allGood').classList.toggle('hide', !!nNeed);
+    $('s2').textContent = nOpen ? `${nOpen} still to fill` : nNeed ? `${nNeed} checked` : 'Nothing to fix';
+    $('need').innerHTML = [...groups.values()].map((ids, g) => {
+      const f0 = res.flags[ids[0]], s = res.sheets.find(x => x.name === f0.sheet);
+      const msg = f0.msg.replace(/\s*\(vessel wrote.*\)/, '');
+      const shown = ids.slice(0, 25), rest = ids.slice(25);
+      const row = i => { const f = res.flags[i]; return `<div class="row${String(f.value).trim() ? ' done' : ''}" id="r${i}"><div class="who">${who(f)}${/vessel wrote/.test(f.msg) ? `<small>${esc(f.msg.match(/\(vessel wrote.*\)/)[0])}</small>` : ''}</div>${control(f, i)}</div>`; };
+      return `<div class="group"><div class="ghead"><h3>${esc(short(f0.sheet))} · ${esc(s.header[f0.col].trim())} <small>${esc(msg)} · ${ids.length} ${ids.length === 1 ? 'cell' : 'cells'}</small></h3>
+        ${ids.length > 1 ? `<div class="bulk">${control({ ...f0, value: '' }, 'g' + g).replace('data-i=', 'data-g="' + g + '" data-x=')}<button class="ghost" data-apply="${g}">Set all</button></div>` : ''}</div>
+        <div class="rows">${shown.map(row).join('')}</div>
+        ${rest.length ? `<details class="more"><summary>Show ${rest.length} more</summary><div class="rows">${rest.map(row).join('')}</div></details>` : ''}</div>`;
+    }).join('');
+    $('need').groups = [...groups.values()];
+
+    $('fixSum').textContent = `Fixed automatically (${nFix})`;
+    $('fixes').innerHTML = '<tr><th>Sheet</th><th>Row</th><th>Column</th><th>Was</th><th>Now</th><th>Why</th></tr>' +
+      res.fixes.slice(0, 1500).map(x => { const s = res.sheets.find(y => y.name === x.sheet); return `<tr><td>${esc(short(x.sheet))}</td><td>${x.row >= 0 ? x.row + 2 : ''}</td><td>${x.col >= 0 ? esc(s.header[x.col].trim()) : ''}</td><td>${esc(x.from)}</td><td>${esc(x.to)}</td><td>${esc(x.why)}</td></tr>`; }).join('');
+    renderTabs(); renderGrid();
+  }
+
+  const PF = ['vessel', 'agent', 'flag', 'arrDate', 'arrTime', 'lastPort', 'lastDate', 'lastTime', 'nextPort', 'nextDate', 'nextTime'];
+  function renderPen() {
+    const fl = $('flags');
+    if (!fl.options.length) fl.innerHTML = master.nationalities.map(n => `<option value="${esc(n)}"></option>`).join('');
+    PF.concat('grt').forEach(k => { if (k !== 'agent') $('p_' + k).value = ''; });
+    const t = new Date(); $('p_arrDate').value = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    $('p_vessel').value = srcName.replace(/\.(xlsx?|xlsm)$/i, '').replace(/\b(FAL|MMSW|DATA|UPLOAD|LATEST|SAMPLE|UPDATED|FORM|FORMS)\b/gi, ' ').replace(/[_.\-]+/g, ' ').replace(/\b\d{3,}\b|^\s*\d+\b|\(\d+\)/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+    let ag = ''; try { ag = localStorage.getItem('falAgent') || ''; } catch {}
+    $('p_agent').value = $('p_agent').value || ag || 'NEPTUNE MARITIME';
+    const n = res.sheets.find(s => /FAL 5/.test(s.name)).rows.length;
+    $('penInfo').textContent = `The ${n} crew lines are filled in from the crew list.`; $('s4').textContent = 'For Penyatuan';
+  }
+  const penHead = () => Object.fromEntries(PF.concat('grt').map(k => [k, /Time$/.test(k) ? (normTime($('p_' + k).value) || '') : $('p_' + k).value]));
+  // Time fields are typed (Darsharn): 0830, 830, 08:30, 8.30, 8 -> 08:30. Tidied when leaving the field.
+  function normTime(v) {
+    const t = String(v || '').trim().toUpperCase(); if (!t) return '';
+    let m = t.match(/^(\d{1,2})[:.\sH]?(\d{2})?\s*(AM|PM)?$/) || t.match(/^(\d{1,2})(\d{2})\s*(AM|PM)?$/);
+    if (!m) { const d = t.replace(/\D/g, ''); if (d.length === 3 || d.length === 4) m = [0, d.slice(0, -2), d.slice(-2), '']; }
+    if (!m) return null;
+    let h = +m[1], mi = +(m[2] || 0); if (m[3] === 'PM' && h < 12) h += 12; if (m[3] === 'AM' && h === 12) h = 0;
+    if (h > 23 || mi > 59) return null;
+    return `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}`;
+  }
+  document.querySelectorAll('input.tm').forEach(el => {
+    const tidy = () => { const n = normTime(el.value); el.classList.toggle('bad', n === null); el.title = n === null ? 'Type the time as 0830 or 08:30' : ''; if (n) el.value = n; };
+    el.addEventListener('blur', tidy);
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') tidy(); });
+  });
+  // Date prepared = ETA minus 6 hours (Darsharn's rule); recalculated whenever ETA changes.
+  function autoPrepared() {
+    const d = $('p_lastDate').value; if (!d) return;
+    const [y, m, dd] = d.split('-').map(Number), [hh, mi] = (normTime($('p_lastTime').value) || '00:00').split(':').map(Number);
+    const t = new Date(y, m - 1, dd, hh, mi); t.setHours(t.getHours() - 6);
+    const p2 = n => String(n).padStart(2, '0');
+    $('p_arrDate').value = `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`;
+    $('p_arrTime').value = `${p2(t.getHours())}:${p2(t.getMinutes())}`;
+  }
+  ['p_lastDate', 'p_lastTime'].forEach(id => { $(id).addEventListener('input', autoPrepared); $(id).addEventListener('change', autoPrepared); $(id).addEventListener('blur', autoPrepared); });
+  $('p_agent').addEventListener('change', e => { try { localStorage.setItem('falAgent', e.target.value); } catch {} });
+
+  function renderTabs() {
+    $('tabs').innerHTML = res.sheets.map((s, i) => `<button role="tab" aria-selected="${i === tab}" data-tab="${i}">${esc(short(s.name))} (${s.rows.length})</button>`).join('');
+  }
+  function renderGrid() {
+    const s = res.sheets[tab];
+    const fl = new Set(res.flags.filter(f => f.sheet === s.name).map(f => f.row + ':' + f.col));
+    $('grid').innerHTML = `<tr>${s.header.map(h => `<th>${esc(h)}</th>`).join('')}</tr>` +
+      (s.rows.length ? s.rows.slice(0, 400).map((r, ri) => `<tr>${s.header.map((_, c) => `<td class="${fl.has(ri + ':' + c) ? 'f' : ''}">${esc(r[c] ? r[c].v : '')}</td>`).join('')}</tr>`).join('')
+        : `<tr><td colspan="${s.header.length}" class="note">No entries. Only the header row is uploaded.</td></tr>`);
+  }
+
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = +b.dataset.tab; renderTabs(); renderGrid(); });
+
+  function setVal(i, v) {
+    const f = res.flags[i]; f.value = v; FalConvert.setCell(res, f, v);
+    if (/FAL 7/.test(f.sheet) && f.col === 12 && /^F-[A-J],S-[A-Z]$/.test(String(v).toUpperCase().replace(/\s/g, ''))) {
+      const un = res.sheets.find(s => s.name === f.sheet).rows[f.row][3];
+      if (un) try { const l = JSON.parse(localStorage.getItem('falEms') || '{}'); l[String(un.v)] = String(v).toUpperCase().replace(/\s/g, ''); localStorage.setItem('falEms', JSON.stringify(l)); } catch {}
+    }
+    const r = $('r' + i); if (r) { r.classList.toggle('done', !!String(v).trim()); const c = r.querySelector('[data-i]'); if (c && c.value !== v) { if (c.tagName === 'SELECT' && ![...c.options].some(o => o.value === v)) c.add(new Option(v, v)); c.value = v; } }
+  }
+  function refreshStats() {
+    const nOpen = res.flags.filter(f => !String(f.value).trim()).length;
+    const st = $('stats').children[2]; st.querySelector('b').textContent = nOpen; st.classList.toggle('need', nOpen > 0); st.classList.toggle('good', !nOpen);
+    $('s2').textContent = nOpen ? `${nOpen} still to fill` : 'All filled';
+    renderGrid(); expiryReport();
+  }
+  $('need').addEventListener('input', e => { const i = e.target.dataset.i; if (i == null || e.target.dataset.g != null) return; setVal(+i, e.target.value); refreshStats(); });
+  $('need').addEventListener('change', e => { const i = e.target.dataset.i; if (i == null || e.target.dataset.g != null) return; setVal(+i, e.target.value); refreshStats(); });
+  $('need').addEventListener('click', e => {
+    const b = e.target.closest('[data-apply]'); if (!b) return;
+    const g = +b.dataset.apply, v = $('need').querySelector(`[data-g="${g}"]`).value;
+    if (!String(v).trim()) return;
+    $('need').groups[g].forEach(i => setVal(i, v)); refreshStats();
+  });
+
+  let dl = null;
+  (async () => { try { dl = await window.claude?.use?.('downloads'); } catch { dl = null; } })();
+  // ---------- passport copies ----------
+  const loadScript = src => new Promise((ok, bad) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => bad(new Error('Could not load ' + src.split('/')[2] + '. Check the internet connection.')); document.head.appendChild(s); });
+  let ocr = null;
+  async function getOcr() {
+    if (ocr) return ocr;
+    const L = window.FAL_LOCAL_OCR; // desktop app: OCR files ship with the app, so no internet needed
+    if (!window.Tesseract) await loadScript(L ? L + 'tesseract.min.js' : 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    const w = await Tesseract.createWorker('eng', 1, L ? { workerPath: L + 'worker.min.js', corePath: L, langPath: L, workerBlobURL: false } : {});
+    await w.setParameters({ tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6' });
+    return (ocr = w);
+  }
+  async function pdfToCanvas(file) {
+    if (!window.pdfjsLib) {
+      const L = window.FAL_LOCAL_OCR, base = L || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+      await loadScript(base + 'pdf.min.js');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+    }
+    const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const page = await doc.getPage(1), vp = page.getViewport({ scale: 2.5 });
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+    return c;
+  }
+  async function toCanvas(file) {
+    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') return pdfToCanvas(file);
+    const img = await createImageBitmap(file);
+    const k = Math.min(1, 2400 / Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = img.width * k; c.height = img.height * k;
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c;
+  }
+  // bottom part of the page, where the MRZ is, at a few rotations
+  function crops(c) {
+    const out = [];
+    for (const rot of [0, 180, 90, 270]) {
+      const r = document.createElement('canvas'), sw = rot % 180 ? c.height : c.width, sh = rot % 180 ? c.width : c.height;
+      r.width = sw; r.height = sh; const g = r.getContext('2d');
+      g.translate(sw / 2, sh / 2); g.rotate(rot * Math.PI / 180); g.drawImage(c, -c.width / 2, -c.height / 2);
+      out.push(r);
+    }
+    return out;
+  }
+  async function readPassport(file, w) {
+    const c = await toCanvas(file);
+    let best = null;
+    for (const r of crops(c)) {
+      const { data } = await w.recognize(r);
+      const m = Mrz.parseMrz(data.text);
+      if (m && (!best || (m.valid && !best.valid))) best = m;
+      if (best && best.valid) break;
+    }
+    return best;
+  }
+  const letters = s => String(s || '').toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(Boolean);
+  const sameName = (a, b) => { const x = letters(a).join(''), y = letters(b).join(''); return x === y; };
+  function matchCrew(m, crew, used) {
+    const pn = m.passportNo.replace(/\W/g, '');
+    let i = crew.findIndex((r, k) => !used.has(k) && r[10] && String(r[10].v).replace(/\W/g, '').toUpperCase() === pn);
+    if (i >= 0) return { i, by: 'passport number' };
+    const want = new Set(letters(m.surname + ' ' + m.given));
+    let bestI = -1, bestScore = 0;
+    crew.forEach((r, k) => {
+      if (used.has(k)) return;
+      const have = letters((r[0] ? r[0].v : '') + ' ' + (r[1] ? r[1].v : ''));
+      const score = have.filter(t => want.has(t)).length / Math.max(want.size, have.length, 1);
+      if (score > bestScore) { bestScore = score; bestI = k; }
+    });
+    return bestScore >= 0.5 ? { i: bestI, by: 'name' } : null;
+  }
+  // auto = true: Darsharn's rule, the crew list wins and the change is logged as an automatic fix.
+  // auto = false (scanned PDFs read by text recognition): the value is filled in but left on step 2 to check.
+  function comparePassport(m, i, file, auto = true) {
+    const sh = res.sheets.find(s => /FAL 5/.test(s.name)), r = sh.rows[i], v = k => (r[k] ? String(r[k].v) : '');
+    const issues = [];
+    const add = (col, value, what) => {
+      issues.push(what);
+      const old = v(col);
+      res.flags = res.flags.filter(f => !(f.sheet === sh.name && f.row === i && f.col === col));
+      const f = { sheet: sh.name, row: i, col, value, msg: `${what} differs from the crew list (${file}): FAL "${old}", crew list "${value}"` };
+      FalConvert.setCell(res, f, value);
+      if (auto) res.fixes.push({ sheet: sh.name, row: i, col, from: old, to: String(value), why: `${what} updated from the crew list (${file})` });
+      else res.flags.push(f);
+    };
+    if (m.checks.passport && v(10).replace(/\W/g, '').toUpperCase() !== m.passportNo) add(10, m.passportNo, 'Passport number');
+    if (m.checks.dob && m.dob && v(4) !== m.dob) add(4, m.dob, 'Date of birth');
+    if (m.checks.expiry && m.expiry && v(11) !== m.expiry) add(11, m.expiry, 'Passport expiry');
+    const iso = window.FAL_ISO3[v(3).toUpperCase()];
+    if (m.nationality && iso && iso !== m.nationality && !(m.nationality === 'D' && iso === 'DEU')) {
+      const country = Object.keys(window.FAL_ISO3).find(k => window.FAL_ISO3[k] === m.nationality);
+      if (country) add(3, country, 'Nationality');
+    }
+    const g = m.sex === 'F' ? 'Female' : m.sex === 'M' ? 'Male' : '';
+    if (g && v(6) && v(6) !== g) add(6, g, 'Gender');
+    if (!sameName(v(0) + v(1), m.surname + m.given)) issues.push(`name on crew list: ${m.surname} ${m.given}`);
+    if (m.ic) { res.ic = res.ic || {}; res.ic[i] = m.ic; }
+    return issues;
+  }
+  $('ppBtn').addEventListener('click', () => $('ppFiles').click());
+  // ---------- crew list check (replaces the passport copy reader, Darsharn 2026-12-23) ----------
+  const CL = { // column name patterns in the uploaded crew list
+    surname: /^(FAMILY ?NAME|SURNAME|LAST ?NAME)$/, given: /^(GIVEN ?NAMES?|FIRST ?NAMES?|OTHER ?NAMES?)$/, full: /^(FULL ?NAME|NAME|NAME OF CREW|CREW NAME|NAMES?)$/,
+    passport: /PASSPORT|NO OF IDENTITY|IDENTITY DOCUMENT NO|TRAVEL DOC/, dob: /BIRTH ?DATE|DATE OF BIRTH|^DOB$|^D O B$/,
+    expiry: /EXPIRY|EXPIRE|VALID UNTIL|DATE OF EXPIRY/, nationality: /NATIONALITY|CITIZEN/, gender: /^(GENDER|SEX)$/, ic: /\bIC\b|NRIC|MYKAD|IDENTITY CARD|KAD PENGENALAN/
+  };
+  const ck = v => String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+  function readCrewList(wb) {
+    const out = [];
+    for (const n of wb.SheetNames) {
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' });
+      let hr = -1, col = null;
+      for (let i = 0; i < Math.min(aoa.length, 30) && hr < 0; i++) {
+        const c = {};
+        aoa[i].forEach((h, j) => { const k = ck(h); if (!k) return;
+          for (const f of Object.keys(CL)) {
+            if (c[f] != null) continue;
+            if (f === 'expiry' && !/PASSPORT|DOCUMENT|EXPIRY/.test(k)) continue;
+            if (f === 'expiry' && /SEAM|BOOK|SIRB|CDC|VISA/.test(k)) continue;
+            if (f === 'passport' && /EXPIR|ISSU|DATE|PLACE/.test(k)) continue;
+            if (CL[f].test(k)) { c[f] = j; break; }
+          } });
+        if (c.passport != null && (c.surname != null || c.full != null)) { hr = i; col = c; }
+      }
+      if (hr < 0) continue;
+      for (const r of aoa.slice(hr + 1)) {
+        const g = f => (col[f] != null ? r[col[f]] : '');
+        const pn = String(g('passport')).toUpperCase().replace(/[^A-Z0-9]/g, '');
+        let surname = String(g('surname')).trim(), given = String(g('given')).trim();
+        if (col.surname == null) { const full = String(g('full')).trim().replace(/\s+/g, ' '); const p = full.includes(',') ? full.split(',') : [full, '']; surname = p[0].trim(); given = (p[1] || '').trim(); }
+        if (!pn && !surname) continue;
+        const d1 = FalConvert.toDate(g('dob'), 'past'), d2 = FalConvert.toDate(g('expiry'), 'future');
+        const natRaw = ck(g('nationality'));
+        const nat = window.FAL_ISO3[natRaw] || (natRaw.length === 3 && Object.values(window.FAL_ISO3).includes(natRaw) ? natRaw : '') || (/MALAYSIA/.test(natRaw) ? 'MYS' : '');
+        const sx = ck(g('gender'))[0];
+        const icRaw = String(g('ic')).replace(/\D/g, '');
+        out.push({ surname: surname.toUpperCase(), given: given.toUpperCase(), passportNo: pn, dob: d1.ok ? d1.v : '', expiry: d2.ok ? d2.v : '',
+          nationality: nat, sex: sx === 'M' || sx === 'F' ? sx : '', ic: icRaw.length === 12 ? icRaw : '', checks: { passport: !!pn, dob: d1.ok, expiry: d2.ok }, valid: true, sheet: n });
+      }
+      if (out.length) break;
+    }
+    return out;
+  }
+  // PDF crew lists: read the text lines (or recognise them on scanned pages), then look up each FAL crew member's line.
+  async function loadPdfJs() {
+    if (window.pdfjsLib) return;
+    const L = window.FAL_LOCAL_OCR, base = L || 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    await loadScript(base + 'pdf.min.js');
+    pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+  }
+  let textOcr = null;
+  async function getTextOcr() {
+    if (textOcr) return textOcr;
+    const L = window.FAL_LOCAL_OCR;
+    if (!window.Tesseract) await loadScript(L ? L + 'tesseract.min.js' : 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    return (textOcr = await Tesseract.createWorker('eng', 1, L ? { workerPath: L + 'worker.min.js', corePath: L, langPath: L, workerBlobURL: false } : {}));
+  }
+  async function pdfLines(file, st) {
+    await loadPdfJs();
+    const doc = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+    const lines = []; let chars = 0; lines.scanned = false;
+    for (let p = 1; p <= doc.numPages; p++) {
+      const page = await doc.getPage(p), tc = await page.getTextContent();
+      const rows = [];
+      for (const it of tc.items) {
+        if (!it.str || !it.str.trim()) continue; chars += it.str.length;
+        const y = it.transform[5], x = it.transform[4];
+        let r = rows.find(r => Math.abs(r.y - y) < 3); if (!r) rows.push(r = { y, items: [] });
+        r.items.push({ x, s: it.str });
+      }
+      rows.sort((a, b) => b.y - a.y).forEach(r => lines.push(r.items.sort((a, b) => a.x - b.x).map(i => i.s).join(' ')));
+    }
+    if (chars > 80) return lines;
+    // scanned PDF: no text layer, so recognise each page
+    const w = await getTextOcr(); const out = []; out.scanned = true;
+    for (let p = 1; p <= doc.numPages; p++) {
+      st.textContent = `Reading scanned page ${p} of ${doc.numPages}…`;
+      const page = await doc.getPage(p), vp = page.getViewport({ scale: 2.5 });
+      const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      const { data } = await w.recognize(c);
+      data.text.split('\n').forEach(l => { if (l.trim()) out.push(l); });
+    }
+    return out;
+  }
+  // letters and digits that text recognition mixes up
+  const ocrNorm = t => String(t).toUpperCase().replace(/[O]/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8').replace(/Z/g, '2').replace(/M/g, 'N');
+  const ocrSame = (a, b) => { a = ocrNorm(a); b = ocrNorm(b); if (Math.abs(a.length - b.length) > 1) return false; let d = 0; for (let k = 0; k < Math.max(a.length, b.length); k++) if (a[k] !== b[k]) d++; return d <= 1; };
+  const DATE_RE = /\b(\d{1,2}[\/\-. ](?:\d{1,2}|[A-Za-z]{3,9})[\/\-. ,]*\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2})\b/g;
+  function crossCheckPdf(lines, crew) {
+    const tight = t => String(t).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const L = lines.map(l => ({ l, t: tight(l), words: new Set(letters(l)) }));
+    const results = [];
+    crew.forEach((r, i) => {
+      const v = k => (r[k] ? String(r[k].v) : '');
+      const pn = tight(v(10)), toks = letters(v(0) + ' ' + v(1));
+      let line = pn.length >= 5 ? (L.find(x => x.t.includes(pn)) || L.find(x => x.t.includes(ocrNorm(pn)) || ocrNorm(x.t).includes(ocrNorm(pn)))) : null, by = 'passport number';
+      if (!line) { by = 'name'; line = L.find(x => toks.length >= 2 && toks.filter(t => x.words.has(t)).length >= Math.min(toks.length, 3)); }
+      if (!line) { results.push({ i, found: false }); return; }
+      const dates = [...line.l.matchAll(DATE_RE)].map(m => FalConvert.toDate(m[1], 'past')).filter(d => d.ok).map(d => d.v);
+      const yr = d => +d.slice(6), now = new Date().getFullYear();
+      const past = dates.filter(d => yr(d) <= now - 15 && yr(d) >= now - 80), future = dates.filter(d => yr(d) >= now);
+      const icM = line.l.match(/\b(\d{6})[- ]?(\d{2})[- ]?(\d{4})\b/);
+      const m = { surname: v(0).toUpperCase(), given: v(1).toUpperCase(), passportNo: pn, nationality: '', sex: '', ic: icM ? icM.slice(1).join('') : '', checks: { passport: false, dob: false, expiry: false } };
+      // only change a date when the line has exactly one candidate and the FAL value is not on the line
+      if (!dates.includes(v(4)) && past.length === 1) { m.dob = past[0]; m.checks.dob = true; }
+      if (!dates.includes(v(11)) && future.length === 1) { m.expiry = future[0]; m.checks.expiry = true; }
+      if (by === 'name') { // passport number on the line that differs from the FAL
+        const cand = (line.l.toUpperCase().match(/\b[A-Z]{0,2}\d{6,9}[A-Z]?\b/g) || []).filter(t => !/^\d{12}$/.test(t) && !dates.some(d => tight(d) === t));
+        if (cand.length === 1 && cand[0] !== pn && !ocrSame(cand[0], pn)) { m.passportNo = cand[0]; m.checks.passport = true; }
+      }
+      results.push({ i, found: true, by, m });
+    });
+    return results;
+  }
+  $('ppFiles').addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file || !res) return;
+    const st = $('ppStatus'), rowsOut = []; st.classList.remove('bad');
+    const crew = res.sheets.find(s => /FAL 5/.test(s.name)).rows, used = new Set();
+    if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+      st.textContent = 'Reading the PDF…';
+      let lines; try { lines = await pdfLines(file, st); } catch (err) { st.textContent = 'Could not read that PDF: ' + err.message; return; }
+      const out = crossCheckPdf(lines, crew);
+      if (lines.scanned) st.textContent = 'Scanned PDF: changes are filled in but left on step 2 for you to check.';
+      for (const x of out) {
+        const who = `${crew[x.i][0] ? crew[x.i][0].v : ''} ${crew[x.i][1] ? crew[x.i][1].v : ''}`.trim();
+        if (!x.found) { rowsOut.push([who, crew[x.i][10] ? crew[x.i][10].v : '', '', 'Not found in the PDF']); continue; }
+        used.add(x.i);
+        const issues = comparePassport(x.m, x.i, file.name, !lines.scanned);
+        rowsOut.push([who, x.m.passportNo, x.m.ic, (issues.length ? 'Differences: ' + issues.join(', ') : 'Matches the FAL') + ` · found by ${x.by}`]);
+      }
+      const nf = out.filter(x => !x.found).length;
+      const malaysianNoIc = crew.map((r, i) => i).filter(i => crew[i][3] && crew[i][3].v === 'MALAYSIA' && !(res.ic && res.ic[i]));
+      st.textContent = `Checked "${file.name}".${lines.scanned ? ' This was a scanned PDF, so the changes are left on step 2 for you to check.' : ' Differences were updated from the crew list.'} ${nf ? nf + ' FAL crew were not found in the PDF.' : 'Every FAL crew member was found.'}${malaysianNoIc.length ? ' ' + malaysianNoIc.length + ' Malaysian crew still have no IC number.' : ''}`;
+      $('ppTable').innerHTML = '<tr><th>Crew member</th><th>Passport no.</th><th>IC no.</th><th>Result</th></tr>' + rowsOut.map(r => `<tr class="${/^Not (found|in)/.test(r[r.length - 1]) ? 'miss' : /^Differences/.test(r[r.length - 1]) ? 'diff' : ''}">${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('');
+      st.classList.toggle('bad', nf > 0);
+      $('ppNext').textContent = 'Next: voyage details'; $('s3').textContent = 'PDF checked';
+      render(); return;
+    }
+    let list;
+    try { list = readCrewList(XLSX.read(await file.arrayBuffer(), { cellDates: false })); } catch (err) { st.textContent = 'Could not read that file: ' + err.message; return; }
+    if (!list.length) { st.textContent = 'No crew list found in that file. It needs a passport number column and a name column.'; return; }
+    for (const m of list) {
+      const who = `${m.surname} ${m.given}`.trim();
+      const hit = matchCrew(m, crew, used);
+      if (!hit) { rowsOut.push([who, m.passportNo, m.ic, 'Not in the FAL crew list']); continue; }
+      used.add(hit.i);
+      const issues = comparePassport(m, hit.i, file.name);
+      rowsOut.push([who, m.passportNo, m.ic, (issues.length ? 'Differences: ' + issues.join(', ') : 'Matches the FAL') + ` · matched by ${hit.by}`]);
+    }
+    const missing = crew.map((r, i) => i).filter(i => !used.has(i));
+    const malaysianNoIc = crew.map((r, i) => i).filter(i => crew[i][3] && crew[i][3].v === 'MALAYSIA' && !(res.ic && res.ic[i]));
+    st.textContent = `Checked ${list.length} crew from "${file.name}". Differences were updated from the crew list. ${missing.length ? missing.length + ' FAL crew are not in that list.' : 'Every FAL crew member was found.'}${malaysianNoIc.length ? ' ' + malaysianNoIc.length + ' Malaysian crew still have no IC number.' : ''}`;
+    $('ppTable').innerHTML = '<tr><th>Name on crew list</th><th>Passport no.</th><th>IC no.</th><th>Result</th></tr>' +
+      rowsOut.map(r => `<tr class="${/^Not (found|in)/.test(r[r.length - 1]) ? 'miss' : /^Differences/.test(r[r.length - 1]) ? 'diff' : ''}">${r.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('') +
+      missing.map(i => `<tr class="miss"><td>${esc((crew[i][0] ? crew[i][0].v : '') + ' ' + (crew[i][1] ? crew[i][1].v : ''))}</td><td>${esc(crew[i][10] ? crew[i][10].v : '')}</td><td></td><td>In the FAL but not in the crew list</td></tr>`).join('');
+    st.classList.toggle('bad', missing.length > 0);
+    $('ppNext').textContent = 'Next: voyage details'; $('s3').textContent = `${list.length} checked`;
+    render();
+  });
+
+  function save(data, name, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([data], { type }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  const baseName = () => srcName.replace(/\.(xlsx?|xlsm)$/i, '').replace(/[^\w .()-]+/g, ' ').trim();
+  function saveFal() {
+    const name = baseName() + ' - MMSW.xls';
+    save(FalConvert.build(res, XLSX), name, 'application/vnd.ms-excel');
+    return name;
+  }
+  function savePen() {
+    const h = penHead(), miss = PF.filter(k => !String(h[k]).trim());
+    const d0 = (h.lastDate || h.arrDate).split('-');
+    if (miss.length) return { err: 'Fill in all Penyatuan details first (' + miss.length + ' empty).' };
+    const p = FalConvert.penyatuanRows(res, h, window.FAL_ISO3);
+    const name = penName(h);
+    save(FalConvert.buildPenyatuan(res, h, window.FAL_ISO3, XLSX), name, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    return { name, problems: p.problems };
+  }
+  const openNote = () => { const n = res.flags.filter(f => !String(f.value).trim()).length; return n ? `${n} FAL cells are still empty, so MMSW may reject the file until they are filled. ` : ''; };
+  $('dl').addEventListener('click', () => { if (!res) return; const n = saveFal(); $('dlmsg').textContent = openNote() + `Saved "${n}" to your Downloads folder.`; });
+  $('dlPen').addEventListener('click', () => { if (!res) return; const p = savePen(); if (p.err) { $('dlmsg').textContent = p.err + ' Opening step 4.'; setTimeout(() => go(4), 900); return; } $('dlmsg').textContent = `Saved "${p.name}" to your Downloads folder.` + (p.problems.length ? ' Check: ' + p.problems.join('; ') : ''); });
+  $('dlBoth').addEventListener('click', () => {
+    if (!res) return;
+    const p = savePen();
+    if (p.err) { $('dlmsg').textContent = p.err + ' Opening step 4.'; setTimeout(() => go(4), 900); return; }
+    const n = saveFal();
+    $('dlmsg').textContent = openNote() + `Saved "${n}" and "${p.name}" to your Downloads folder.` + (p.problems.length ? ' Check: ' + p.problems.join('; ') : '') + ' If your browser asks to allow multiple downloads, choose Allow.';
+  });
+}
+</script>
+</body>
+</html>
